@@ -1,0 +1,996 @@
+[
+ {
+  "id": "arxiv:2110.04118#1",
+  "origin": {
+   "kind": "published",
+   "source": "arxiv:2110.04118",
+   "parent": null,
+   "note": null
+  },
+  "facts": {
+   "name": "PCL bandpass filter, FR4, ADS simulation",
+   "basis": "simulated",
+   "response": "bandpass",
+   "order": 4,
+   "technology": "microstrip",
+   "f0_hz": 2580000000.0,
+   "fbw": 0.05038,
+   "insertion_loss_db": 1.8,
+   "return_loss_db": 30.0,
+   "unloaded_q": null,
+   "source_ohm": null,
+   "load_ohm": null,
+   "elements": [],
+   "topology": "parallel-coupled line (edge-coupled)",
+   "dimensions": [
+    {
+     "symbol": "W0",
+     "kind": "line_width",
+     "where": "coupled section n=0",
+     "value": 0.002352,
+     "page": 6
+    },
+    {
+     "symbol": "L0",
+     "kind": "line_length",
+     "where": "coupled section n=0",
+     "value": 0.016528,
+     "page": 6
+    },
+    {
+     "symbol": "S0",
+     "kind": "gap",
+     "where": "coupled section n=0",
+     "value": 0.00047708,
+     "page": 6
+    },
+    {
+     "symbol": "W1",
+     "kind": "line_width",
+     "where": "coupled section n=1",
+     "value": 0.003305,
+     "page": 6
+    },
+    {
+     "symbol": "L1",
+     "kind": "line_length",
+     "where": "coupled section n=1",
+     "value": 0.016073,
+     "page": 6
+    },
+    {
+     "symbol": "S1",
+     "kind": "gap",
+     "where": "coupled section n=1",
+     "value": 0.002738,
+     "page": 6
+    },
+    {
+     "symbol": "W2",
+     "kind": "line_width",
+     "where": "coupled section n=2",
+     "value": 0.003331,
+     "page": 6
+    },
+    {
+     "symbol": "L2",
+     "kind": "line_length",
+     "where": "coupled section n=2",
+     "value": 0.0160557,
+     "page": 6
+    },
+    {
+     "symbol": "S2",
+     "kind": "gap",
+     "where": "coupled section n=2",
+     "value": 0.00454,
+     "page": 6
+    },
+    {
+     "symbol": "W3",
+     "kind": "line_width",
+     "where": "coupled section n=3",
+     "value": 0.003305,
+     "page": 6
+    },
+    {
+     "symbol": "L3",
+     "kind": "line_length",
+     "where": "coupled section n=3",
+     "value": 0.016073,
+     "page": 6
+    },
+    {
+     "symbol": "S3",
+     "kind": "gap",
+     "where": "coupled section n=3",
+     "value": 0.002738,
+     "page": 6
+    },
+    {
+     "symbol": "W4",
+     "kind": "line_width",
+     "where": "coupled section n=4",
+     "value": 0.002352,
+     "page": 6
+    },
+    {
+     "symbol": "L4",
+     "kind": "line_length",
+     "where": "coupled section n=4",
+     "value": 0.016528,
+     "page": 6
+    },
+    {
+     "symbol": "S4",
+     "kind": "gap",
+     "where": "coupled section n=4",
+     "value": 0.00047708,
+     "page": 6
+    },
+    {
+     "symbol": "substrate thickness",
+     "kind": "substrate_height",
+     "where": "FR4 substrate",
+     "value": 0.0016,
+     "page": 1
+    }
+   ],
+   "materials": [
+    {
+     "role": "substrate",
+     "name": "FR4",
+     "er": 4.3,
+     "tan_d": null
+    }
+   ],
+   "evidence": [
+    {
+     "field": "basis",
+     "page": 9,
+     "quote": "The proposed PCL filter has been designed and simulated using (ADS) software."
+    },
+    {
+     "field": "response",
+     "page": 5,
+     "quote": "A PCL microstrip band-pass filter is also known as an edge-coupled band-pass filter."
+    },
+    {
+     "field": "order",
+     "page": 5,
+     "quote": "a fourth-order band-pass filter, which is based on the Chebyshev filter response"
+    },
+    {
+     "field": "technology",
+     "page": 5,
+     "quote": "A PCL microstrip band-pass filter"
+    },
+    {
+     "field": "f0_hz",
+     "page": 3,
+     "quote": "f0= 2.58 (GHz)"
+    },
+    {
+     "field": "fbw",
+     "page": 3,
+     "quote": "fractional bandwidth (FBW) = 0.05038"
+    },
+    {
+     "field": "insertion_loss_db",
+     "page": 9,
+     "quote": "(S21) is less than -1.8 dB for the entire design frequency"
+    },
+    {
+     "field": "return_loss_db",
+     "page": 9,
+     "quote": "(S11) is more than -30 dB"
+    },
+    {
+     "field": "topology",
+     "page": 5,
+     "quote": "also known as an edge-coupled band-pass filter"
+    },
+    {
+     "field": "dimensions",
+     "page": 6,
+     "quote": "Table 2: Parameters of PCL filter using FR4"
+    },
+    {
+     "field": "dimensions",
+     "page": 1,
+     "quote": "of 4.3 and 1.6 mm thickness was used"
+    },
+    {
+     "field": "materials",
+     "page": 1,
+     "quote": "The FR4 substrate with a dielectric constant"
+    }
+   ]
+  }
+ },
+ {
+  "id": "arxiv:2110.04118#2",
+  "origin": {
+   "kind": "published",
+   "source": "arxiv:2110.04118",
+   "parent": null,
+   "note": null
+  },
+  "facts": {
+   "name": "PCL bandpass filter, FR4, CST simulation",
+   "basis": "simulated",
+   "response": "bandpass",
+   "order": 4,
+   "technology": "microstrip",
+   "f0_hz": 2634700000.0,
+   "fbw": 0.0797,
+   "insertion_loss_db": 5.651,
+   "return_loss_db": 30.614,
+   "unloaded_q": null,
+   "source_ohm": null,
+   "load_ohm": null,
+   "elements": [],
+   "topology": "parallel-coupled line (edge-coupled)",
+   "dimensions": [
+    {
+     "symbol": "overall length",
+     "kind": "overall_size",
+     "where": "whole filter",
+     "value": 0.073765,
+     "page": 7
+    },
+    {
+     "symbol": "overall width",
+     "kind": "overall_size",
+     "where": "whole filter",
+     "value": 0.027506,
+     "page": 7
+    },
+    {
+     "symbol": "substrate thickness",
+     "kind": "substrate_height",
+     "where": "FR4 substrate",
+     "value": 0.0016,
+     "page": 1
+    }
+   ],
+   "materials": [
+    {
+     "role": "substrate",
+     "name": "FR4",
+     "er": 4.3,
+     "tan_d": null
+    }
+   ],
+   "evidence": [
+    {
+     "field": "basis",
+     "page": 10,
+     "quote": "the filter has been designed and simulated using commercially available (CST)"
+    },
+    {
+     "field": "response",
+     "page": 5,
+     "quote": "A PCL microstrip band-pass filter is also known as an edge-coupled band-pass filter."
+    },
+    {
+     "field": "order",
+     "page": 5,
+     "quote": "a fourth-order band-pass filter, which is based on the Chebyshev filter response"
+    },
+    {
+     "field": "technology",
+     "page": 5,
+     "quote": "A PCL microstrip band-pass filter"
+    },
+    {
+     "field": "f0_hz",
+     "page": 13,
+     "quote": "2.5297"
+    },
+    {
+     "field": "f0_hz",
+     "page": 13,
+     "quote": "2.7397"
+    },
+    {
+     "field": "fbw",
+     "page": 10,
+     "quote": "achieved BW of the proposed PCL filter is 210 MHz"
+    },
+    {
+     "field": "insertion_loss_db",
+     "page": 13,
+     "quote": "-5.651"
+    },
+    {
+     "field": "return_loss_db",
+     "page": 13,
+     "quote": "-30.614"
+    },
+    {
+     "field": "topology",
+     "page": 5,
+     "quote": "also known as an edge-coupled band-pass filter"
+    },
+    {
+     "field": "dimensions",
+     "page": 7,
+     "quote": "128.26 mm x 21.57 mm and 73.765 mm x 27.506 mm respectively"
+    },
+    {
+     "field": "dimensions",
+     "page": 1,
+     "quote": "of 4.3 and 1.6 mm thickness was used"
+    },
+    {
+     "field": "materials",
+     "page": 1,
+     "quote": "The FR4 substrate with a dielectric constant"
+    }
+   ]
+  }
+ },
+ {
+  "id": "arxiv:2110.04118#3",
+  "origin": {
+   "kind": "published",
+   "source": "arxiv:2110.04118",
+   "parent": null,
+   "note": null
+  },
+  "facts": {
+   "name": "PCL bandpass filter, FR4, measured",
+   "basis": "measured",
+   "response": "bandpass",
+   "order": 4,
+   "technology": "microstrip",
+   "f0_hz": 2640000000.0,
+   "fbw": null,
+   "insertion_loss_db": 5.7,
+   "return_loss_db": 39.24,
+   "unloaded_q": null,
+   "source_ohm": null,
+   "load_ohm": null,
+   "elements": [],
+   "topology": "parallel-coupled line (edge-coupled)",
+   "dimensions": [
+    {
+     "symbol": "overall length",
+     "kind": "overall_size",
+     "where": "whole filter",
+     "value": 0.073765,
+     "page": 7
+    },
+    {
+     "symbol": "overall width",
+     "kind": "overall_size",
+     "where": "whole filter",
+     "value": 0.027506,
+     "page": 7
+    },
+    {
+     "symbol": "substrate thickness",
+     "kind": "substrate_height",
+     "where": "FR4 substrate",
+     "value": 0.00158,
+     "page": 10
+    }
+   ],
+   "materials": [
+    {
+     "role": "substrate",
+     "name": "FR4",
+     "er": 4.3,
+     "tan_d": null
+    }
+   ],
+   "evidence": [
+    {
+     "field": "basis",
+     "page": 10,
+     "quote": "The filter's scattering parameters have been measured"
+    },
+    {
+     "field": "response",
+     "page": 7,
+     "quote": "The fabricated PCL band-pass filter."
+    },
+    {
+     "field": "order",
+     "page": 5,
+     "quote": "a fourth-order band-pass filter, which is based on the Chebyshev filter response"
+    },
+    {
+     "field": "technology",
+     "page": 5,
+     "quote": "A PCL microstrip band-pass filter"
+    },
+    {
+     "field": "f0_hz",
+     "page": 10,
+     "quote": "(2.64 GHz)"
+    },
+    {
+     "field": "insertion_loss_db",
+     "page": 10,
+     "quote": "(S21) is -5.7 dB as shown in Fig. 15 (b)"
+    },
+    {
+     "field": "return_loss_db",
+     "page": 10,
+     "quote": "The measured (S11) is -39.24 dB at the center frequency"
+    },
+    {
+     "field": "topology",
+     "page": 5,
+     "quote": "also known as an edge-coupled band-pass filter"
+    },
+    {
+     "field": "dimensions",
+     "page": 7,
+     "quote": "128.26 mm x 21.57 mm and 73.765 mm x 27.506 mm respectively"
+    },
+    {
+     "field": "dimensions",
+     "page": 10,
+     "quote": "a physical thickness of 1.58 mm"
+    },
+    {
+     "field": "materials",
+     "page": 10,
+     "quote": "FR4 substrate which has a permittivity of εr = 4.3"
+    }
+   ]
+  }
+ },
+ {
+  "id": "arxiv:2110.04118#4",
+  "origin": {
+   "kind": "published",
+   "source": "arxiv:2110.04118",
+   "parent": null,
+   "note": null
+  },
+  "facts": {
+   "name": "Multilayer hairpin bandpass filter, FR4, CST simulation",
+   "basis": "simulated",
+   "response": "bandpass",
+   "order": 4,
+   "technology": "multilayer microstrip",
+   "f0_hz": 2585100000.0,
+   "fbw": 0.058449,
+   "insertion_loss_db": 2.18,
+   "return_loss_db": 22.4203,
+   "unloaded_q": null,
+   "source_ohm": null,
+   "load_ohm": null,
+   "elements": [],
+   "topology": "multilayer hairpin",
+   "dimensions": [
+    {
+     "symbol": "overall length",
+     "kind": "overall_size",
+     "where": "whole filter",
+     "value": 0.03866,
+     "page": 11
+    },
+    {
+     "symbol": "overall width",
+     "kind": "overall_size",
+     "where": "whole filter",
+     "value": 0.03141,
+     "page": 11
+    },
+    {
+     "symbol": "substrate thickness",
+     "kind": "substrate_height",
+     "where": "FR4 substrate",
+     "value": 0.0016,
+     "page": 1
+    }
+   ],
+   "materials": [
+    {
+     "role": "substrate",
+     "name": "FR4",
+     "er": 4.3,
+     "tan_d": null
+    },
+    {
+     "role": "other",
+     "name": "epoxy",
+     "er": null,
+     "tan_d": null
+    },
+    {
+     "role": "conductor",
+     "name": "copper",
+     "er": null,
+     "tan_d": null
+    }
+   ],
+   "evidence": [
+    {
+     "field": "basis",
+     "page": 11,
+     "quote": "The ML filter has been designed and simulated with the aid of CST."
+    },
+    {
+     "field": "response",
+     "page": 11,
+     "quote": "simulated response for a multilayer hairpin band-pass filter using the FR4 substrate"
+    },
+    {
+     "field": "order",
+     "page": 2,
+     "quote": "developing a band-pass filter with four poles hairpin"
+    },
+    {
+     "field": "technology",
+     "page": 8,
+     "quote": "The filter design is derived simply from the design of the microstrip resonator."
+    },
+    {
+     "field": "f0_hz",
+     "page": 13,
+     "quote": "2.5851"
+    },
+    {
+     "field": "fbw",
+     "page": 13,
+     "quote": "151 (5.8449%)"
+    },
+    {
+     "field": "insertion_loss_db",
+     "page": 11,
+     "quote": "a small insertion loss of -2.18 dB"
+    },
+    {
+     "field": "return_loss_db",
+     "page": 11,
+     "quote": "reflection coefficient of greater than -22.4203dB"
+    },
+    {
+     "field": "topology",
+     "page": 8,
+     "quote": "Construction of multilayer hairpin band-pass filter."
+    },
+    {
+     "field": "dimensions",
+     "page": 11,
+     "quote": "the oversize has been reduced to 38.66 mm x 31.41 mm"
+    },
+    {
+     "field": "dimensions",
+     "page": 1,
+     "quote": "of 4.3 and 1.6 mm thickness was used"
+    },
+    {
+     "field": "materials",
+     "page": 7,
+     "quote": "Core material FR4 and epoxy material consists primarily of layers."
+    },
+    {
+     "field": "materials",
+     "page": 7,
+     "quote": "Copper foil is laid down as PCB layer 3"
+    }
+   ]
+  }
+ },
+ {
+  "id": "arxiv:2110.04118#5",
+  "origin": {
+   "kind": "published",
+   "source": "arxiv:2110.04118",
+   "parent": null,
+   "note": null
+  },
+  "facts": {
+   "name": "PCL bandpass filter, RO3003, ADS simulation",
+   "basis": "simulated",
+   "response": "bandpass",
+   "order": 4,
+   "technology": "microstrip",
+   "f0_hz": 2580000000.0,
+   "fbw": 0.05038,
+   "insertion_loss_db": 1.982,
+   "return_loss_db": 24.625,
+   "unloaded_q": null,
+   "source_ohm": null,
+   "load_ohm": null,
+   "elements": [],
+   "topology": "parallel-coupled line (edge-coupled)",
+   "dimensions": [
+    {
+     "symbol": "W0",
+     "kind": "line_width",
+     "where": "coupled section n=0",
+     "value": 0.001543,
+     "page": 6
+    },
+    {
+     "symbol": "L0",
+     "kind": "line_length",
+     "where": "coupled section n=0",
+     "value": 0.0193057,
+     "page": 6
+    },
+    {
+     "symbol": "S0",
+     "kind": "gap",
+     "where": "coupled section n=0",
+     "value": 0.00028032,
+     "page": 6
+    },
+    {
+     "symbol": "W1",
+     "kind": "line_width",
+     "where": "coupled section n=1",
+     "value": 0.001798,
+     "page": 6
+    },
+    {
+     "symbol": "L1",
+     "kind": "line_length",
+     "where": "coupled section n=1",
+     "value": 0.0187772,
+     "page": 6
+    },
+    {
+     "symbol": "S1",
+     "kind": "gap",
+     "where": "coupled section n=1",
+     "value": 0.001293,
+     "page": 6
+    },
+    {
+     "symbol": "W2",
+     "kind": "line_width",
+     "where": "coupled section n=2",
+     "value": 0.001995,
+     "page": 6
+    },
+    {
+     "symbol": "L2",
+     "kind": "line_length",
+     "where": "coupled section n=2",
+     "value": 0.0187625,
+     "page": 6
+    },
+    {
+     "symbol": "S2",
+     "kind": "gap",
+     "where": "coupled section n=2",
+     "value": 0.0020327,
+     "page": 6
+    },
+    {
+     "symbol": "W3",
+     "kind": "line_width",
+     "where": "coupled section n=3",
+     "value": 0.001798,
+     "page": 6
+    },
+    {
+     "symbol": "L3",
+     "kind": "line_length",
+     "where": "coupled section n=3",
+     "value": 0.0187772,
+     "page": 6
+    },
+    {
+     "symbol": "S3",
+     "kind": "gap",
+     "where": "coupled section n=3",
+     "value": 0.001293,
+     "page": 6
+    },
+    {
+     "symbol": "W4",
+     "kind": "line_width",
+     "where": "coupled section n=4",
+     "value": 0.001543,
+     "page": 6
+    },
+    {
+     "symbol": "L4",
+     "kind": "line_length",
+     "where": "coupled section n=4",
+     "value": 0.0193057,
+     "page": 6
+    },
+    {
+     "symbol": "S4",
+     "kind": "gap",
+     "where": "coupled section n=4",
+     "value": 0.00028032,
+     "page": 6
+    }
+   ],
+   "materials": [
+    {
+     "role": "substrate",
+     "name": "Rogers RO3003",
+     "er": null,
+     "tan_d": null
+    }
+   ],
+   "evidence": [
+    {
+     "field": "basis",
+     "page": 12,
+     "quote": "Simulated S-parameters of PCL filter using ADS (RO3003)."
+    },
+    {
+     "field": "response",
+     "page": 6,
+     "quote": "Parallel coupled line band-pass filter model (RO3003)."
+    },
+    {
+     "field": "order",
+     "page": 5,
+     "quote": "a fourth-order band-pass filter, which is based on the Chebyshev filter response"
+    },
+    {
+     "field": "technology",
+     "page": 5,
+     "quote": "A PCL microstrip band-pass filter"
+    },
+    {
+     "field": "f0_hz",
+     "page": 3,
+     "quote": "f0= 2.58 (GHz)"
+    },
+    {
+     "field": "fbw",
+     "page": 3,
+     "quote": "fractional bandwidth (FBW) = 0.05038"
+    },
+    {
+     "field": "insertion_loss_db",
+     "page": 12,
+     "quote": "S12 is -1.982dB"
+    },
+    {
+     "field": "return_loss_db",
+     "page": 12,
+     "quote": "using ADS shows that S11 is -24.625 dB"
+    },
+    {
+     "field": "topology",
+     "page": 5,
+     "quote": "also known as an edge-coupled band-pass filter"
+    },
+    {
+     "field": "dimensions",
+     "page": 6,
+     "quote": "Table 3: Parameters of PCL filter using (RO3003)"
+    },
+    {
+     "field": "materials",
+     "page": 11,
+     "quote": "Rogers RO3003 Based Design"
+    }
+   ]
+  }
+ },
+ {
+  "id": "arxiv:2110.04118#6",
+  "origin": {
+   "kind": "published",
+   "source": "arxiv:2110.04118",
+   "parent": null,
+   "note": null
+  },
+  "facts": {
+   "name": "PCL bandpass filter, RO3003, CST simulation",
+   "basis": "simulated",
+   "response": "bandpass",
+   "order": 4,
+   "technology": "microstrip",
+   "f0_hz": 2580000000.0,
+   "fbw": 0.0342,
+   "insertion_loss_db": 1.79,
+   "return_loss_db": 18.52,
+   "unloaded_q": null,
+   "source_ohm": null,
+   "load_ohm": null,
+   "elements": [],
+   "topology": "parallel-coupled line (edge-coupled)",
+   "dimensions": [
+    {
+     "symbol": "overall length",
+     "kind": "overall_size",
+     "where": "whole filter",
+     "value": 0.12826,
+     "page": 7
+    },
+    {
+     "symbol": "overall width",
+     "kind": "overall_size",
+     "where": "whole filter",
+     "value": 0.02157,
+     "page": 7
+    }
+   ],
+   "materials": [
+    {
+     "role": "substrate",
+     "name": "Rogers RO3003",
+     "er": null,
+     "tan_d": null
+    }
+   ],
+   "evidence": [
+    {
+     "field": "basis",
+     "page": 12,
+     "quote": "Simulated S-parameters of PCL filter using CST(RO3003)."
+    },
+    {
+     "field": "response",
+     "page": 6,
+     "quote": "Parallel coupled line band-pass filter model (RO3003)."
+    },
+    {
+     "field": "order",
+     "page": 5,
+     "quote": "a fourth-order band-pass filter, which is based on the Chebyshev filter response"
+    },
+    {
+     "field": "technology",
+     "page": 5,
+     "quote": "A PCL microstrip band-pass filter"
+    },
+    {
+     "field": "f0_hz",
+     "page": 12,
+     "quote": "approximately -18.5 dB at the 2.58 GHz"
+    },
+    {
+     "field": "fbw",
+     "page": 13,
+     "quote": "2.5228"
+    },
+    {
+     "field": "fbw",
+     "page": 13,
+     "quote": "2.6111"
+    },
+    {
+     "field": "insertion_loss_db",
+     "page": 12,
+     "quote": "S21 is 1.79 dB"
+    },
+    {
+     "field": "return_loss_db",
+     "page": 13,
+     "quote": "-18.52"
+    },
+    {
+     "field": "topology",
+     "page": 5,
+     "quote": "also known as an edge-coupled band-pass filter"
+    },
+    {
+     "field": "dimensions",
+     "page": 7,
+     "quote": "128.26 mm x 21.57 mm and 73.765 mm x 27.506 mm respectively"
+    },
+    {
+     "field": "materials",
+     "page": 11,
+     "quote": "Rogers RO3003 Based Design"
+    }
+   ]
+  }
+ },
+ {
+  "id": "arxiv:2110.04118#7",
+  "origin": {
+   "kind": "published",
+   "source": "arxiv:2110.04118",
+   "parent": null,
+   "note": null
+  },
+  "facts": {
+   "name": "Multilayer hairpin bandpass filter, RO3003, CST simulation",
+   "basis": "simulated",
+   "response": "bandpass",
+   "order": 4,
+   "technology": "multilayer microstrip",
+   "f0_hz": 2574400000.0,
+   "fbw": 0.0444,
+   "insertion_loss_db": 1.009,
+   "return_loss_db": 18.993,
+   "unloaded_q": null,
+   "source_ohm": null,
+   "load_ohm": null,
+   "elements": [],
+   "topology": "multilayer hairpin",
+   "dimensions": [
+    {
+     "symbol": "overall length",
+     "kind": "overall_size",
+     "where": "whole filter",
+     "value": 0.04713,
+     "page": 8
+    },
+    {
+     "symbol": "overall width",
+     "kind": "overall_size",
+     "where": "whole filter",
+     "value": 0.03742,
+     "page": 8
+    }
+   ],
+   "materials": [
+    {
+     "role": "substrate",
+     "name": "Rogers RO3003",
+     "er": null,
+     "tan_d": null
+    }
+   ],
+   "evidence": [
+    {
+     "field": "basis",
+     "page": 12,
+     "quote": "Simulated S-parameters of ML filter using CST(RO3003)."
+    },
+    {
+     "field": "response",
+     "page": 8,
+     "quote": "Construction of multilayer hairpin band-pass filter."
+    },
+    {
+     "field": "order",
+     "page": 2,
+     "quote": "developing a band-pass filter with four poles hairpin"
+    },
+    {
+     "field": "technology",
+     "page": 8,
+     "quote": "The filter design is derived simply from the design of the microstrip resonator."
+    },
+    {
+     "field": "f0_hz",
+     "page": 13,
+     "quote": "2.5744"
+    },
+    {
+     "field": "fbw",
+     "page": 13,
+     "quote": "114.4 (5.148%)"
+    },
+    {
+     "field": "insertion_loss_db",
+     "page": 12,
+     "quote": "S12 is -1.009dB"
+    },
+    {
+     "field": "return_loss_db",
+     "page": 12,
+     "quote": "S11 is -18.993 dB"
+    },
+    {
+     "field": "topology",
+     "page": 8,
+     "quote": "Construction of multilayer hairpin band-pass filter."
+    },
+    {
+     "field": "dimensions",
+     "page": 8,
+     "quote": "the oversize using RO3003 is 47.13 mm x 37.42 mm"
+    },
+    {
+     "field": "materials",
+     "page": 11,
+     "quote": "Rogers RO3003 Based Design"
+    }
+   ]
+  }
+ }
+]

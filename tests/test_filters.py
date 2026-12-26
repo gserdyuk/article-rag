@@ -1,0 +1,68 @@
+import numpy as np
+import pytest
+from pydantic import ValidationError
+
+from article_rag.metrics import field_scores, precision_at_k, recall_at_k
+from article_rag.profiles.filters import Element, FilterFacts, ladder_s21, loss_db
+
+W1 = 1 / (2 * np.pi)  # 1 rad/s in Hz
+
+
+def ladder(g, r0=1.0, w0=1.0):
+    return [
+        Element(place="shunt", kind="C", value=x / (r0 * w0)) if i % 2 == 0
+        else Element(place="series", kind="L", value=x * r0 / w0)
+        for i, x in enumerate(g)
+    ]
+
+
+def test_butterworth_3_against_closed_form():
+    w = np.array([0.3, 1.0, 2.0, 5.0])
+    got = loss_db(ladder_s21(ladder([1, 2, 1]), w * W1, 1, 1))
+    assert np.allclose(got, 10 * np.log10(1 + w**6))
+
+
+def test_chebyshev_5_table_values():
+    el = ladder([2.1349, 1.0911, 3.0009, 1.0911, 2.1349])
+    w = np.array([0.5, 1.0, 2.0])
+    t5 = 16 * w**5 - 20 * w**3 + 5 * w
+    want = 10 * np.log10(1 + (10**0.1 - 1) * t5**2)
+    assert np.allclose(loss_db(ladder_s21(el, w * W1, 1, 1)), want, atol=0.01)
+
+
+def test_scaling_to_50_ohm_1_ghz():
+    el = ladder([1, 2, 1], 50, 2 * np.pi * 1e9)
+    assert el[0].value == pytest.approx(3.183e-12, rel=1e-3)
+    assert loss_db(ladder_s21(el, 1e9))[0] == pytest.approx(3.0103, abs=1e-3)
+
+
+def test_finite_q_adds_loss():
+    el, f = ladder([1, 2, 1]), 0.5 * W1
+    assert loss_db(ladder_s21(el, f, 1, 1, q_l=40))[0] > loss_db(ladder_s21(el, f, 1, 1))[0]
+
+
+def test_card_rejects_nonsense():
+    with pytest.raises(ValidationError):
+        FilterFacts(name="x", basis="measured", evidence=[], fbw=-0.05)
+
+
+def test_metrics():
+    assert recall_at_k(["a", "b", "c"], {"a", "z"}, 2) == 0.5
+    assert precision_at_k(["a", "b", "c"], {"a", "z"}, 2) == 0.5
+    truth = {"order": 5, "f0_hz": 1e9, "fbw": None, "technology": "Hairpin", "unloaded_q": 120}
+    pred = {"order": 4, "f0_hz": 1.01e9, "fbw": 0.05, "technology": "hairpin"}
+    assert field_scores(pred, truth) == {
+        "order": "wrong", "f0_hz": "correct", "fbw": "invented",
+        "technology": "correct", "unloaded_q": "missed",
+    }
+
+
+def test_size_with_wrong_unit_or_invented_is_reported():
+    from article_rag.profiles.filters import Dimension, missing_dimensions
+
+    size = lambda symbol, value, page=1: Dimension(symbol=symbol, kind="line_width", where="line", value=value, page=page)
+    pages = ["W1 = 1.52 mm, S1 = 20 mil", "nothing here"]
+    good = [size("W1", 1.52e-3), size("S1", 508e-6)]
+    bad = [size("W1", 1.53e-3), size("W1", 1.52e-3, page=2), size("W1", 1.52e-3, page=9), size("W1", 1.52e-4)]
+    facts = FilterFacts(name="x", basis="measured", evidence=[], dimensions=good + bad)
+    assert missing_dimensions(facts, pages) == bad

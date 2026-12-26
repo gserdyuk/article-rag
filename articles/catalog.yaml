@@ -1,0 +1,330 @@
+arxiv:1910.06638:
+  title: Wideband Bandpass Filters Using a Novel Thick Metallization Technology
+  authors:
+  - Celia Gomez-Molina
+  - Alejandro Pons-Abenza
+  - James Do
+  - Fernando Quesada-Pereira
+  - Xiaoguang Liu
+  - Juan Sebastian Gomez-Diaz
+  - Alejandro Alvarez-Melcon
+  year: 2019
+  venue: IEEE Access, 2020
+  doi: 10.1109/ACCESS.2020.2974552
+arxiv:0711.3318:
+  title: A Ku-Band Novel Micromachined Bandpass Filter with Two Transmission Zeros
+  authors:
+  - Zhang Yong
+  - Zhu Jian
+  - Yu Yuanwei
+  - Chen Chen
+  - Jia Shi Xing
+  year: 2007
+  venue: 'Dans Symposium on Design, Test, Integration and Packaging of MEMS/MOEMS - DTIP 2006, Stresa, Lago Maggiore : Italie (2006)'
+arxiv:2408.02870:
+  title: Narrowband Electromagnetic Coupling Matrix in Coupled-Resonator Microwave Circuits
+  authors:
+  - Valentin de la Rubia
+  - David Young
+  year: 2024
+arxiv:2405.06608:
+  title: Dual-band bandpass filter derived from the transformation of a single-band bandpass filter
+  authors:
+  - Chandramouli H. Mahadevaswamy
+  - Anup Raju Vasistha
+  - Augustine O. Nwajana
+  year: 2024
+arxiv:1909.00723:
+  title: Design and Implementation of Evanescent Mode Waveguide Filters Using Dielectrics and Additive Manufacturing Techniques
+  authors:
+  - Alejandro Pons-Abenza
+  - Jose-Maria Garcia-Barcelo
+  - Antonio Romera-Perez
+  - Alejandro Alvarez-Melcon
+  - Fernando Quesada-Pereira
+  - Juan Hinojosa-Jimenez
+  - Marco Guglielmi
+  - Vicente Boria
+  - Lara Arche-Andradas
+  year: 2019
+  venue: International Journal of Electronics and Communications (AEU), Vol. 116, No. 153065, March 2020
+  doi: 10.1016/j.aeue.2020.153065
+arxiv:1802.07406:
+  title: Differential Bandpass Filters Based on Dumbbell-Shaped Defected Ground Resonators
+  authors:
+  - Amir Ebrahimi
+  - Thomas Baum
+  - Kamran Ghorbani
+  year: 2018
+  venue: IEEE Microwave and Wireless Components Letters, vol. 28, no. 2, pp. 129-131, Feb. 2018
+  doi: 10.1109/LMWC.2017.2780765
+arxiv:2506.20645:
+  title: Reflection-less filter for superconducting quantum circuits
+  authors:
+  - Jessica Kedziora
+  - Eric Q. Bui
+  - Alec Yen
+  - Andres E. Lombo
+  - Kaidong Peng
+  - Terence J. Weir
+  - Kevin P. O'Brien
+  year: 2025
+arxiv:2505.06936:
+  title: AI-Powered Inverse Design of Ku-Band SIW Resonant Structures by Iterative Residual Correction Network
+  authors:
+  - Mohammad Mashayekhi
+  - Kamran Salehian
+  - Abbas Ozgoli
+  - Saeed Abdollahi
+  - Abdolali Abdipour
+  - Ahmed A. Kishk
+  year: 2025
+  venue: AEUE - International Journal of Electronics and Communications, 2025
+  doi: 10.1016/j.aeue.2025.156003
+arxiv:2606.29790:
+  title: Design Method of Quasi-Lumped Element Bandpass Filters Using Superconducting Coplanar Waveguide for Millimeter-Wave Multichroic Imaging
+  authors:
+  - Shinsuke Uno
+  - Kah Wuy Chin
+  - Tai Oshima
+  - Satoshi Ono
+  - Takeshi Sakai
+  - Kazuki Watanabe
+  - Shuhei Inoue
+  - Tatsuya Takekoshi
+  - Kotaro Kohno
+  year: 2026
+  doi: 10.1109/TASC.2026.3707976
+arxiv:1807.00021:
+  title: Reflectionless Filter Topologies Supporting Arbitrary Ladder Prototypes
+  authors:
+  - Matthew A. Morgan
+  - Wavley M. Groves
+  - Tod A. Boyd
+  year: 2018
+arxiv:1905.08340:
+  title: Coupling Matrix Representation of Nonreciprocal Filters Based on Time Modulated Resonators
+  authors:
+  - A. Alvarez-Melcon
+  - X. Wu
+  - J. Zang
+  - X. Liu
+  - J. S. Gomez-Diaz
+  year: 2019
+  doi: 10.1109/TMTT.2019.2945756
+arxiv:1008.3502:
+  title: Synthesis of a New Class of Reflectionless Filter Prototypes
+  authors:
+  - Matthew A. Morgan
+  - Tod A. Boyd
+  year: 2010
+arxiv:2509.03679:
+  title: 'An 11.7-GHz ScAlN FBAR Filter: Case Study on Scaling Limits and Challenges'
+  authors:
+  - Sinwoo Cho
+  - Byeongjin Kim
+  - Lezli Matto
+  - Omar Barrera
+  - Pietro Simeoni
+  - Yinan Wang
+  - Michael Liao
+  - Tzu-Hsuan Hsu
+  - Jack Kramer
+  - Matteo Rinaldi
+  - Mark S. Goorsky
+  - Ruochen Lu
+  year: 2025
+arxiv:1305.6520:
+  title: Design of Wideband Microstrip Filters with Non-Equiripple Responses and Low Sensitivity
+  authors:
+  - S. S. Gao
+  - Sheng Sun
+  year: 2013
+arxiv:2608.13804:
+  title: Compact Microstrip Triplexer Using Square Open-Loop Resonators with High Isolation for 5G Sub-6 GHz Applications
+  authors:
+  - Bhaskarareddy N C
+  - Rashmi Ravi
+  - Augustine O. Nwajana
+  year: 2026
+arxiv:2607.07661:
+  title: Six-Pole Dual-band Bandpass Filter for WiMAX Applications
+  authors:
+  - Halimat Olamide Yusuf
+  - Augustine O. Nwajana
+  year: 2026
+arxiv:2606.00064:
+  title: 19 GHz Single-Ended-to-Balanced Modified Ladder-Lattice Filters Realized Using Periodically Polarized AlScN BAW Resonators
+  authors:
+  - Merrilyn M. A. Fiagbenu
+  - Shun Yao
+  - Siddhant Sahoo
+  - Mojtaba Hodjat-Shamami
+  - Daeho Kim
+  - Craig Moe
+  - Pinal Patel
+  - Ramakrishna Vetury
+  - Roy H. Olsson
+  year: 2026
+arxiv:2307.01914:
+  title: Millimeter-Wave Reflectionless Filters Using Advanced Thin-Film Fabrication
+  authors:
+  - Matthew Morgan
+  - Seng Loo
+  - Tod Boyd
+  - Miho Hunter
+  year: 2023
+arxiv:1904.03718:
+  title: Reflectionless Filters for Generalized Transmission Functions
+  authors:
+  - Augusto Guilabert
+  - Matthew Morgan
+  - Tod Boyd
+  year: 2019
+arxiv:1810.01469:
+  title: Modeling and Performance of Microwave and Millimeter-Wave Layered Waveguide Filters
+  authors:
+  - Ardavan Rahimian
+  year: 2018
+arxiv:1805.03783:
+  title: Continuously Tunable Dual-mode Bandstop Filter
+  authors:
+  - Amir Ebrahimi
+  - Thomas Baum
+  - James Scott
+  - Kamran Ghorbani
+  year: 2018
+  venue: IEEE Microwave and Wireless Components Letters, 2018
+  doi: 10.1109/LMWC.2018.2821841
+arxiv:2110.04118:
+  title: A Compact Size 5G Hairpin Bandpass Filter with Multilayer Coupled Line
+  authors:
+  - Qazwan Abdullah
+  - Ömer Aydoğdu
+  - Adeeb Salh
+  - Nabil Farah
+  - Md Hairul Nizam Talib
+  - Taha Sadeq
+  - Mohammed A. A. Al-Mekhalfi
+  - Abdu Saif
+  year: 2021
+arxiv:1607.03922:
+  title: Development of Graphical User Interface For Microwave Filter Design
+  authors:
+  - Djengomemgoto Gerard
+  year: 2016
+  type: thesis
+arxiv:1407.7825:
+  title: Reflectionless Filter Structures
+  authors:
+  - Matthew A. Morgan
+  - Tod A. Boyd
+  year: 2014
+  doi: 10.1109/TMTT.2015.2403841
+arxiv:2511.11345:
+  title: Millimeter-Wave Transmission-Line Reflectionless Filters
+  authors:
+  - Matthew A. Morgan
+  - Matt Bauwens
+  - Seng Loo
+  - Miho Hunter
+  - Tod A. Boyd
+  - Robert M. Weikle
+  year: 2025
+file:public/books/Fund_RFDesign.pdf:
+  type: book
+  title: Fundamentals of Microwave and RF Design
+  authors:
+  - Michael Steer
+  year: 2019
+  venue: NC State University
+  doi: 10.5149/9781469656892
+  isbn: 978-1-4696-5689-2
+  license: CC BY-NC 4.0
+  url: https://doi.org/10.5149/9781469656892
+file:public/books/RFDesign_vol1.pdf:
+  type: book
+  title: 'Microwave and RF Design: Radio Systems'
+  authors:
+  - Michael Steer
+  year: 2019
+  venue: NC State University
+  volume: '1'
+  doi: 10.5149/9781469656915
+  isbn: 978-1-4696-5691-5
+  license: CC BY-NC 4.0
+  url: https://doi.org/10.5149/9781469656915
+file:public/books/RFDesign_vol2.pdf:
+  type: book
+  title: 'Microwave and RF Design: Transmission Lines'
+  authors:
+  - Michael Steer
+  year: 2019
+  venue: NC State University
+  volume: '2'
+  doi: 10.5149/9781469656939
+  isbn: 978-1-4696-5693-9
+  license: CC BY-NC 4.0
+  url: https://doi.org/10.5149/9781469656939
+file:public/books/RFDesign_vol3.pdf:
+  type: book
+  title: 'Microwave and RF Design: Networks'
+  authors:
+  - Michael Steer
+  year: 2019
+  venue: NC State University
+  volume: '3'
+  doi: 10.5149/9781469656953
+  isbn: 978-1-4696-5695-3
+  license: CC BY-NC 4.0
+  url: https://doi.org/10.5149/9781469656953
+file:public/books/RFDesign_vol4.pdf:
+  type: book
+  title: 'Microwave and RF Design: Modules'
+  authors:
+  - Michael Steer
+  year: 2019
+  venue: NC State University
+  volume: '4'
+  doi: 10.5149/9781469656977
+  isbn: 978-1-4696-5697-7
+  license: CC BY-NC 4.0
+  url: https://doi.org/10.5149/9781469656977
+file:public/books/RFDesign_vol5.pdf:
+  type: book
+  title: 'Microwave and RF Design: Amplifiers and Oscillators'
+  authors:
+  - Michael Steer
+  year: 2019
+  venue: NC State University
+  volume: '5'
+  doi: 10.5149/9781469656991
+  isbn: 978-1-4696-5699-1
+  license: CC BY-NC 4.0
+  url: https://doi.org/10.5149/9781469656991
+file:public/books/Matthaei_Young_Jones_1963_vol1_AD0402852.pdf:
+  id: dtic:AD0402852
+  type: report
+  title: Design of Microwave Filters, Impedance-Matching Networks, and Coupling Structures
+  authors:
+  - George L. Matthaei
+  - Leo Young
+  - E. M. T. Jones
+  year: 1963
+  venue: Stanford Research Institute
+  volume: '1'
+  url: https://apps.dtic.mil/sti/pdfs/AD0402852.pdf
+  pdf_url: https://apps.dtic.mil/sti/pdfs/AD0402852.pdf
+file:public/books/Matthaei_Young_Jones_1963_vol2_AD0402930.pdf:
+  id: dtic:AD0402930
+  type: report
+  title: Design of Microwave Filters, Impedance-Matching Networks, and Coupling Structures
+  authors:
+  - George L. Matthaei
+  - Leo Young
+  - E. M. T. Jones
+  year: 1963
+  venue: Stanford Research Institute
+  volume: '2'
+  url: https://apps.dtic.mil/sti/pdfs/AD0402930.pdf
+  pdf_url: https://apps.dtic.mil/sti/pdfs/AD0402930.pdf
