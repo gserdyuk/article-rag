@@ -9,3 +9,7 @@ articles/**
 !articles/**/.gitkeep
 !articles/catalog.yaml
 !articles/**/README.md
+# Cards live in a separate private repository; only two examples are kept here
+cards/*
+!cards/arxiv-2110.04118.json
+!cards/arxiv-2606.29790.json

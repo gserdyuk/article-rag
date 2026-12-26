@@ -1,15 +1,28 @@
-"""Filter cards in files: cards/<source>.json. Extraction costs money and cards are checked by hand,
-so they live apart from the index, which can be rebuilt at any time."""
+"""Filter cards in files, <source>.json. Extraction costs money and cards are checked by hand,
+so they live apart from the index, which can be rebuilt at any time.
+
+Cards are saved outside this repository, in the folder ARTICLE_RAG_CARDS from .env. The two files
+in cards/ are examples of the format."""
 import json
+import os
 import re
 from pathlib import Path
 from typing import Literal
 
+from dotenv import load_dotenv
 from pydantic import BaseModel, Field, model_validator
 
 from .profiles.filters import ArticleFacts, FilterFacts
 
 DERIVED = ("mutation", "optimized")
+ROOT = Path(__file__).parents[2]
+EXAMPLES = ROOT / "cards"
+
+
+def cards_dir() -> Path:
+    """Where new cards go. Without the setting it is data/cards, which git ignores."""
+    load_dotenv(ROOT / ".env")
+    return (ROOT / (os.environ.get("ARTICLE_RAG_CARDS") or "data/cards")).resolve()
 
 
 class Origin(BaseModel):
@@ -52,9 +65,9 @@ def save(folder: Path, name: str, cards: list[Card], replace: bool = False) -> P
     return path
 
 
-def load(folder: Path) -> dict[str, Card]:
+def load(*folders: Path) -> dict[str, Card]:
     cards: dict[str, Card] = {}
-    for path in sorted(folder.glob("*.json")):
+    for path in (p for folder in folders for p in sorted(folder.glob("*.json"))):
         for item in json.loads(path.read_text(encoding="utf-8")):
             card = Card.model_validate(item)
             if card.id in cards:
