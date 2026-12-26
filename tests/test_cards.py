@@ -1,7 +1,7 @@
 import pytest
 from pydantic import ValidationError
 
-from article_rag.cards import EXAMPLES, ROOT, Card, Origin, cards_dir, from_article, load, save
+from article_rag.cards import ROOT, Card, Origin, cards_dir, from_article, load, save
 from article_rag.profiles.filters import ArticleFacts, FilterFacts
 
 FACTS = FilterFacts(name="x", basis="simulated", evidence=[], fbw=0.05)
@@ -35,7 +35,5 @@ def test_new_cards_go_to_the_configured_folder(tmp_path, monkeypatch):
     assert cards_dir() == ROOT / "data" / "cards" / "filters"
 
 
-def test_examples_are_loaded_together_with_other_folders(tmp_path):
-    save(tmp_path, "mine", [Card(id="s1", origin=Origin(kind="synthesized"), facts=FACTS)])
-    cards = load(EXAMPLES, tmp_path)
-    assert "s1" in cards and len(cards) > 1
+def test_examples_match_the_format():
+    assert len(load(ROOT / "cards")) > 1
