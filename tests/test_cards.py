@@ -29,9 +29,10 @@ def test_cards_survive_files_and_are_not_overwritten(tmp_path):
 
 def test_new_cards_go_to_the_configured_folder(tmp_path, monkeypatch):
     monkeypatch.setenv("ARTICLE_RAG_CARDS", str(tmp_path))
-    assert cards_dir() == tmp_path.resolve()
+    assert cards_dir() == (tmp_path / "filters").resolve()
+    assert cards_dir("amplifiers").name == "amplifiers"
     monkeypatch.setenv("ARTICLE_RAG_CARDS", "")  # not set: a folder that git ignores
-    assert cards_dir() == ROOT / "data" / "cards"
+    assert cards_dir() == ROOT / "data" / "cards" / "filters"
 
 
 def test_examples_are_loaded_together_with_other_folders(tmp_path):

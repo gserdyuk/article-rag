@@ -19,10 +19,10 @@ ROOT = Path(__file__).parents[2]
 EXAMPLES = ROOT / "cards"
 
 
-def cards_dir() -> Path:
-    """Where new cards go. Without the setting it is data/cards, which git ignores."""
+def cards_dir(kind: str = "filters") -> Path:
+    """Where new cards of this kind of device go. Without the setting it is data/cards, which git ignores."""
     load_dotenv(ROOT / ".env")
-    return (ROOT / (os.environ.get("ARTICLE_RAG_CARDS") or "data/cards")).resolve()
+    return (ROOT / (os.environ.get("ARTICLE_RAG_CARDS") or "data/cards") / kind).resolve()
 
 
 class Origin(BaseModel):
