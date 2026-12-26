@@ -36,23 +36,24 @@ def ask_claude(question: str, client: anthropic.Anthropic | None = None) -> str:
 
 
 class Translator:
-    """Returns the versions of a question to search for: the original and, if needed, the English one.
+    """Returns the question in English. The original wording is not searched for: it pushed right results out.
+    It is returned only if there is no translation.
     Translations are kept in a file, so a repeated question is free and gives the same result."""
 
     def __init__(self, cache: Path, ask: Callable[[str], str] = ask_claude):
         self._path, self._ask = cache, ask
         self._cache = json.loads(cache.read_text(encoding="utf-8")) if cache.exists() else {}
 
-    def __call__(self, question: str) -> list[str]:
+    def __call__(self, question: str) -> str:
         question = " ".join(question.split())
         if is_english(question):
-            return [question]
+            return question
         if question not in self._cache:
             try:
                 self._cache[question] = self._ask(question)
             except (anthropic.AnthropicError, RuntimeError) as e:
                 print(f"warning: searching without translation ({type(e).__name__}: {e})", file=sys.stderr)
-                return [question]
+                return question
             self._path.parent.mkdir(parents=True, exist_ok=True)
             self._path.write_text(json.dumps(self._cache, ensure_ascii=False, indent=1), encoding="utf-8")
-        return [question, self._cache[question]]
+        return self._cache[question]

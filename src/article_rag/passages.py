@@ -47,7 +47,7 @@ def split_parts(elements: Sequence, limit: int = LONG) -> list[list]:
 
 
 def find(store: ArticleStore, query: str | Sequence[str], allowed: Sequence[str] = ("public",), k: int = 5,
-         types: Sequence[str] | None = None, per_source: int | None = 2) -> list[Passage]:
+         types: Sequence[str] | None = None, per_source: int | None = 3) -> list[Passage]:
     """Like store.search, but returns k different passages. Hits in one passage are joined."""
     db, out, spans, taken = store.db, [], [], {}
     outlines: dict[str, list] = {}

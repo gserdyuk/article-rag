@@ -3,6 +3,8 @@ import pytest
 from article_rag.answer import Reply, answer_all, show
 from article_rag.evalset import Question, Target
 from article_rag.evaluate import answers_report
+from article_rag.faithful import Check
+from article_rag.retriever import PassageRetriever
 from test_passages import library, lines, text
 
 PAGE = [(110, 10, "I. INTRODUCTION"), *lines(125, text(16, "Hairpin filter")),
@@ -28,8 +30,8 @@ class Claude:
         return r, 0.01
 
 
-def ask(store, claude, question="hairpin filter", **kw):
-    return answer_all(store, [question], ask=claude, k=1, **kw)[0]
+def ask(store, claude, question="hairpin filter", allowed=("public",), **kw):
+    return answer_all(PassageRetriever(store, allowed=allowed, k=1), [question], ask=claude, **kw)[0]
 
 
 def test_answer_cites_section_and_page(tmp_path):
@@ -92,5 +94,5 @@ def test_report_counts_refusals(tmp_path):
     a = ask(library(tmp_path, PAGE), Claude(reply("Hairpin filter number 0")))
     r = a.statements[0][1][0]
     good = Question("a", "q", [{}], targets=[Target(r.doc, r.section_ord, "", 1)])
-    text = answers_report([good, Question("b", "q", [])], [a, a])
+    text = answers_report([good, Question("b", "q", [])], [a, a], [Check(), Check()])
     assert "right section" in text and "answered: 1 of 1" in text and "corpus: 0 of 1" in text

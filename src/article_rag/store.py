@@ -255,6 +255,9 @@ class ArticleStore:
             raise ValueError(f"unknown access levels: {sorted(unknown)}")
         return list(allowed)
 
+    def chunks(self, ids: Sequence[str], allowed: Sequence[str] = ("public",)) -> dict[str, Chunk]:
+        return self._load(list(ids), self._allowed(allowed))
+
     def _load(self, ids: Sequence[str], allowed: list[str]) -> dict[str, Chunk]:
         rows = self.db.execute(
             "SELECT c.*, f.access, s.title, s.authors, s.year, s.type, s.pdf_url FROM chunk c "

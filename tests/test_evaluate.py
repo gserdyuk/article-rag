@@ -37,9 +37,15 @@ def test_run_finds_the_right_section_and_skips_unanswerable(store):
     assert all(list(r) == ["q"] and r["q"].first == 1 for r in results.values())
 
 
+def test_translation_is_compared_with_the_original(store):
+    results = run(store, [question(store, "шпилечный")], lambda q: "hairpin resonators", k=1)
+    assert {language for language, _ in results} == {"original", "translation"}
+    assert results["translation", "passages"]["q"].first == 1
+
+
 def test_failed_translation_and_stale_index_stop_the_run(store):
     with pytest.raises(RuntimeError):
-        run(store, [question(store, "шпилечный")], lambda q: [q])
+        run(store, [question(store, "шпилечный")], lambda q: q)
     q = question(store, "hairpin")
     q.targets[0].ord = 99
     with pytest.raises(ValueError):

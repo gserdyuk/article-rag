@@ -7,8 +7,8 @@ def test_english_question_is_not_sent():
     def fail(q):
         raise AssertionError("must not be called")
 
-    assert Translator.__call__(Translator(__import__("pathlib").Path("no-such-file"), fail), "Q of 50 Ω, Δf 5 µm?") == [
-        "Q of 50 Ω, Δf 5 µm?"]
+    assert Translator.__call__(Translator(__import__("pathlib").Path("no-such-file"), fail), "Q of 50 Ω, Δf 5 µm?") == (
+        "Q of 50 Ω, Δf 5 µm?")
     assert not is_english("Какой Q?") and not is_english("Verstärker")
 
 
@@ -16,8 +16,8 @@ def test_translation_is_asked_once(tmp_path):
     asked = []
     ask = lambda q: asked.append(q) or "hairpin filter"
     cache = tmp_path / "t.json"
-    assert Translator(cache, ask)("шпилечный  фильтр") == ["шпилечный фильтр", "hairpin filter"]
-    assert Translator(cache, ask)("шпилечный фильтр")[1] == "hairpin filter" and len(asked) == 1
+    assert Translator(cache, ask)("шпилечный  фильтр") == "hairpin filter"  # the original is not searched for
+    assert Translator(cache, ask)("шпилечный фильтр") == "hairpin filter" and len(asked) == 1
 
 
 def test_failure_falls_back_to_the_original(tmp_path, capsys):
@@ -25,7 +25,7 @@ def test_failure_falls_back_to_the_original(tmp_path, capsys):
         raise RuntimeError("refusal")
 
     cache = tmp_path / "t.json"
-    assert Translator(cache, broken)("фильтр") == ["фильтр"]
+    assert Translator(cache, broken)("фильтр") == "фильтр"
     assert "without translation" in capsys.readouterr().err and not cache.exists()
 
 

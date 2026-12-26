@@ -6,7 +6,9 @@ from pathlib import Path
 from . import catalog, evalset, evaluate
 from .answer import answer_all, show
 from .embed import BgeM3
+from .faithful import check_all
 from .passages import find
+from .retriever import PassageRetriever
 from .store import ACCESS_LEVELS, ArticleStore
 from .translate import Translator
 
@@ -52,15 +54,16 @@ def main() -> None:
         questions = evalset.load(Path("eval/questions.yaml"), ARTICLES)
         translate = None if args.no_translate else Translator(Path("data/translations.json"))
         if args.answers:
-            answers = answer_all(store, [q.q for q in questions], translate or (lambda q: [q]), k=args.k)
-            print(evaluate.answers_report(questions, answers))
+            retriever = PassageRetriever(store, translate or (lambda q: q), k=args.k)
+            answers = answer_all(retriever, [q.q for q in questions])
+            print(evaluate.answers_report(questions, answers, check_all(store, answers)))
             return
         print(evaluate.report(evaluate.run(store, questions, translate, allowed, args.k), args.k))
     elif args.cmd == "answer":
         if args.internal and not args.send_internal:
             ap.error("--internal: the found texts are sent to Claude, confirm with --send-internal")
-        for a in answer_all(store, args.question, Translator(Path("data/translations.json")), allowed,
-                            send_internal=args.send_internal):
+        retriever = PassageRetriever(store, Translator(Path("data/translations.json")), allowed)
+        for a in answer_all(retriever, args.question, args.send_internal):
             print(f"\n### {a.question}\n{show(a)}\n(stage {a.stage}, ${a.cost:.3f})")
     elif args.cmd == "outline":
         for s in store.outline(args.doc, allowed):
@@ -70,13 +73,13 @@ def main() -> None:
     elif args.cmd == "section":
         print(store.read_section(args.id, allowed))
     else:
-        translate = Translator(Path("data/translations.json")) if not args.no_translate else lambda q: [q]
+        translate = Translator(Path("data/translations.json")) if not args.no_translate else lambda q: q
         for question in args.question:
             print(f"\n### {question}")
-            versions = translate(question)
-            if len(versions) > 1:
-                print(f"    {versions[1]}")
-            for p in find(store, versions, allowed, args.k, args.type):
+            query = translate(question)
+            if query != question:
+                print(f"    {query}")
+            for p in find(store, query, allowed, args.k, args.type):
                 part = f", part {p.part} of {p.parts}" if p.parts > 1 else ""
                 print(f"\n[{p.chunk.cite}]  {p.chunk.link or p.chunk.doc}")
                 print(f"section {p.section_id}{part}: {p.section}, {len(p.text)} characters, hits: {len(p.hits)}")

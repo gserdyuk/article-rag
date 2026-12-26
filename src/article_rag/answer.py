@@ -16,7 +16,7 @@ from pydantic import Field
 
 from .device import Block
 from .extract import _squash, make_client, structured
-from .passages import find
+from .retriever import PassageRetriever
 from .store import ArticleStore, Chunk
 
 BOOKS = ("book", "report")  # too long to be read whole
@@ -126,10 +126,10 @@ def ask_claude(prompt: str) -> tuple[Reply, float]:
     return structured(make_client(), INSTRUCTIONS, prompt, Reply)
 
 
-def answer_all(store: ArticleStore, questions: Sequence[str], translate: Callable[[str], Sequence[str]] = lambda q: [q],
-               allowed: Sequence[str] = ("public",), k: int = 5, send_internal: bool = False,
+def answer_all(retriever: PassageRetriever, questions: Sequence[str], send_internal: bool = False,
                ask: Callable[[str], tuple[Reply, float]] = ask_claude, workers: int = 8) -> list[Answer]:
     """Only the requests to Claude run in parallel: the library is used from one thread."""
+    store, allowed = retriever.store, retriever.allowed
     if "internal" in allowed and not send_internal:
         raise PermissionError("internal texts are sent to Claude only with send_internal")
     def safe(prompt: str) -> tuple[Reply | None, float, str | None]:
@@ -141,7 +141,9 @@ def answer_all(store: ArticleStore, questions: Sequence[str], translate: Callabl
     answers = [Answer(q) for q in questions]
     sources: dict[int, list[Source]] = {}
     for n, q in enumerate(questions):
-        sources[n] = [Source(p.chunk, p.section, p.text) for p in find(store, translate(q), allowed, k)]
+        nodes = [found.node for found in retriever.retrieve(q)]
+        chunks = store.chunks([node.metadata["chunk_id"] for node in nodes], allowed)
+        sources[n] = [Source(chunks[node.metadata["chunk_id"]], node.metadata["section"], node.text) for node in nodes]
     with ThreadPoolExecutor(workers) as pool:
         for stage in (1, 2, 3):
             todo = [n for n in sources if sources[n]]

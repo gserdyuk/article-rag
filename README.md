@@ -41,19 +41,29 @@ python -m article_rag catalog              # данные с arXiv для нов
 python -m article_rag sync                 # проиндексировать новое и изменённое
 python -m article_rag ask "Как потери зависят от полосы?" --type article
 python -m article_rag answer "Как потери зависят от полосы?"   # ответ со ссылками, 2-30 центов
-python -m article_rag eval --answers       # проверка ответов, около $2,3
+python -m article_rag eval --answers       # проверка ответов, с доказательствами, около $2,7
 python -m article_rag eval                 # качество поиска на eval/questions.yaml
 python -m article_rag outline public/filters/<файл>.pdf
 python -m article_rag section <номер>      # раздел целиком, номер печатает ask
 python -m article_rag read public/filters/<файл>.pdf
 ```
 
-Вопрос не на английском переводит Claude, поиск идёт по обеим версиям. Нужен `ANTHROPIC_API_KEY`
+Вопрос не на английском переводит Claude, поиск идёт только по переводу. Нужен `ANTHROPIC_API_KEY`
 в `.env`; `--no-translate` отключает перевод, тогда наружу ничего не уходит. Переводы хранятся
 в `data/translations.json`.
 
 `answer` отправляет найденные тексты в Claude. Чтобы видеть и закрытые файлы, добавьте `--internal`;
 для `answer` нужен ещё и `--send-internal`.
+
+Из кода — через LlamaIndex:
+
+```python
+from article_rag.engine import CitedQueryEngine
+from article_rag.retriever import PassageRetriever
+
+retriever = PassageRetriever(store, translate)        # для любых движков и агентов LlamaIndex
+response = CitedQueryEngine(retriever).query("...")   # ответ с проверенными цитатами или отказ
+```
 
 ## Как хранится
 
