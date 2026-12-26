@@ -1,9 +1,10 @@
-"""python -m article_rag sync | ask "question" | outline DOC | read DOC | section ID"""
+"""python -m article_rag sync | ask "question" | answer "question" | eval | outline DOC | read DOC | section ID"""
 import argparse
 import sys
 from pathlib import Path
 
-from . import catalog
+from . import catalog, evalset, evaluate
+from .answer import answer_all, show
 from .embed import BgeM3
 from .passages import find
 from .store import ACCESS_LEVELS, ArticleStore
@@ -24,6 +25,13 @@ def main() -> None:
     ask.add_argument("--type", action="append", choices=catalog.SOURCE_TYPES, help="only sources of this type")
     ask.add_argument("--full", action="store_true", help="print whole sections, not only the best fragment")
     ask.add_argument("--no-translate", action="store_true", help="do not send the question to Claude")
+    an = sub.add_parser("answer", help="answer with citations; the found texts are sent to Claude")
+    an.add_argument("question", nargs="+")
+    an.add_argument("--send-internal", action="store_true", help="with --internal: allow sending internal texts")
+    ev = sub.add_parser("eval", help="measure search on eval/questions.yaml")
+    ev.add_argument("-k", type=int, default=5)
+    ev.add_argument("--no-translate", action="store_true", help="do not send the questions to Claude")
+    ev.add_argument("--answers", action="store_true", help="check the answers too; costs money")
     sub.add_parser("outline", help="sections of a file").add_argument("doc")
     sub.add_parser("read", help="full text of a file").add_argument("doc")
     sub.add_parser("section", help="full text of a section").add_argument("id", type=int)
@@ -34,12 +42,26 @@ def main() -> None:
     if args.cmd == "catalog":
         print("added:", *catalog.add_missing(ARTICLES))
         return
-    needs_model = args.cmd in ("sync", "ask")
+    needs_model = args.cmd in ("sync", "ask", "answer", "eval")
     store = ArticleStore(Path("data/library-bge-m3"), BgeM3() if needs_model else None)
     allowed = ACCESS_LEVELS if args.internal else ("public",)
     if args.cmd == "sync":
         for name, docs in vars(store.sync(ARTICLES)).items():
             print(f"{name}: {len(docs)}", *docs, sep="\n  ")
+    elif args.cmd == "eval":
+        questions = evalset.load(Path("eval/questions.yaml"), ARTICLES)
+        translate = None if args.no_translate else Translator(Path("data/translations.json"))
+        if args.answers:
+            answers = answer_all(store, [q.q for q in questions], translate or (lambda q: [q]), k=args.k)
+            print(evaluate.answers_report(questions, answers))
+            return
+        print(evaluate.report(evaluate.run(store, questions, translate, allowed, args.k), args.k))
+    elif args.cmd == "answer":
+        if args.internal and not args.send_internal:
+            ap.error("--internal: the found texts are sent to Claude, confirm with --send-internal")
+        for a in answer_all(store, args.question, Translator(Path("data/translations.json")), allowed,
+                            send_internal=args.send_internal):
+            print(f"\n### {a.question}\n{show(a)}\n(stage {a.stage}, ${a.cost:.3f})")
     elif args.cmd == "outline":
         for s in store.outline(args.doc, allowed):
             print(f"{s['id']:>6}  {'  ' * s['level']}{(s['number'] or '') + ' ' + s['title']}  p. {s['page']}")

@@ -17,11 +17,12 @@ RAG по техническим статьям и книгам: поиск с т
 | Обновление корпуса без перестройки базы | есть |
 | Поиск: векторы (Chroma) + слова (BM25 в SQLite FTS5) | есть |
 | Права доступа: фильтр до поиска | есть |
-| Профиль фильтров: карточка, расчёт АЧХ через ABCD | есть |
-| Метрики: recall@k, precision@k, точность полей | функции есть, тестового набора нет |
+| Карточка устройства: общий корень (`device.py`) и профиль фильтров | есть |
+| Расчёт АЧХ схемы из карточки: L, C, R | есть |
+| Метрики: recall@k, precision@k, точность полей | поиск измеряется командой `eval`; набор вопросов — черновик |
 | Эмбеддинги BGE-M3 (ONNX, локально, без PyTorch) | есть |
 | LLM: извлечение карточки, проверка цитат | опробовано на одной статье |
-| LLM: ответы на вопросы | нет |
+| LLM: ответы со ссылками и отказом, если ответа нет | есть |
 | Графики и интерфейс | нет |
 
 ## Запуск
@@ -39,6 +40,9 @@ uv run pytest
 python -m article_rag catalog              # данные с arXiv для новых файлов
 python -m article_rag sync                 # проиндексировать новое и изменённое
 python -m article_rag ask "Как потери зависят от полосы?" --type article
+python -m article_rag answer "Как потери зависят от полосы?"   # ответ со ссылками, 2-30 центов
+python -m article_rag eval --answers       # проверка ответов, около $2,3
+python -m article_rag eval                 # качество поиска на eval/questions.yaml
 python -m article_rag outline public/filters/<файл>.pdf
 python -m article_rag section <номер>      # раздел целиком, номер печатает ask
 python -m article_rag read public/filters/<файл>.pdf
@@ -48,7 +52,8 @@ python -m article_rag read public/filters/<файл>.pdf
 в `.env`; `--no-translate` отключает перевод, тогда наружу ничего не уходит. Переводы хранятся
 в `data/translations.json`.
 
-Чтобы видеть и закрытые файлы, добавьте `--internal`.
+`answer` отправляет найденные тексты в Claude. Чтобы видеть и закрытые файлы, добавьте `--internal`;
+для `answer` нужен ещё и `--send-internal`.
 
 ## Как хранится
 

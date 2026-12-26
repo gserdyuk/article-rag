@@ -24,6 +24,7 @@ class Passage:
     parent_id: int | None
     previous_id: int | None
     next_id: int | None
+    covers: range = range(0)  # positions in the file of the sections the text is taken from
     hits: list[Chunk] = field(default_factory=list)
 
 
@@ -108,7 +109,8 @@ def find(store: ArticleStore, query: str | Sequence[str], allowed: Sequence[str]
             page=parts[part - 1][0]["page"], page_to=max(e["page_to"] for e in parts[part - 1]),
             text="\n\n".join(text), parent_id=section["parent_id"],
             previous_id=sections[first - 1]["id"] if first else None,
-            next_id=sections[last]["id"] if last < len(sections) else None, hits=[c])
+            next_id=sections[last]["id"] if last < len(sections) else None,
+            covers=range(first, last), hits=[c])
         if same is not None:  # a wider passage covers one that is already in the list
             found.chunk, found.hits = out[same].chunk, out[same].hits + [c]
             out[same], spans[same] = found, (c.doc, first, last, part, len(parts))
