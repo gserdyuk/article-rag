@@ -146,6 +146,21 @@ retriever = PassageRetriever(store, translate)
 response = CitedQueryEngine(retriever).query("...")   # an answer with checked quotes, or a refusal
 ```
 
+### From Claude Code
+
+[mcp_server.py](src/article_rag/mcp_server.py) gives the search to Claude Code or another MCP client. Register it once,
+with the path of your copy:
+
+```
+claude mcp add --scope user article-rag -- C:/path/to/article-rag/.venv/Scripts/python.exe -m article_rag.mcp_server
+```
+
+- `search_articles` returns whole sections with the title, the page and the link; `read_section` reads further.
+- No API key is needed: the search runs on this computer, and Claude Code itself translates the question to English.
+- The texts found go to Claude, so internal files are not available there, and no option opens them.
+- The quotes are not checked by a program, unlike in `answer`.
+- After `sync` restart the session, otherwise new files may not be found.
+
 ## How it is stored
 
 ```
