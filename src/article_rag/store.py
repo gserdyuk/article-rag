@@ -90,6 +90,22 @@ def _tokens(text: str) -> list[str]:
     return re.findall(r"\w+(?:[.\-]\w+)*%?", text.lower())
 
 
+ORDINALS = ("first second third fourth fifth sixth seventh eighth ninth tenth eleventh twelfth").split()
+SAME = {}  # "eighth" <-> "8th": the order of a filter is written both ways
+for _n, _word in enumerate(ORDINALS, start=1):
+    _short = f"{_n}{ {1: 'st', 2: 'nd', 3: 'rd'}.get(_n, 'th') }"
+    SAME |= {_word: _short, _short: _word}
+
+
+def _both_spellings(words: Sequence[str]) -> list[str]:
+    """Every word, and after it the other spelling of an ordinal number in it: "eighth-order", "8th-order"."""
+    out = []
+    for word in words:
+        parts = re.split(r"([.\-])", word)
+        out += [word, "".join(SAME.get(p, p) for p in parts)]
+    return list(dict.fromkeys(out))
+
+
 def _marks(values: Sequence) -> str:
     return ",".join("?" * len(values))
 
@@ -269,7 +285,7 @@ class ArticleStore:
                                r["type"], r["pdf_url"]) for r in rows}
 
     def _by_words(self, query: str, allowed: list[str], types: Sequence[str] | None, limit: int) -> list[str]:
-        words = dict.fromkeys(_tokens(unicodedata.normalize("NFKC", query)))
+        words = _both_spellings(_tokens(unicodedata.normalize("NFKC", query)))
         if not words:
             return []
         sql = ("SELECT c.id FROM chunk_fts JOIN chunk c ON c.rowid = chunk_fts.rowid JOIN file f ON f.doc = c.doc "

@@ -165,6 +165,18 @@ def test_word_search_forms_ligatures_and_operators(tmp_path):
         assert words(s, odd) == []
 
 
+def test_order_of_a_filter_is_found_in_both_spellings(tmp_path):
+    pdf(tmp_path / "a/public/digits.pdf", "Element values for the 8TH-ORDER bandpass network.")
+    pdf(tmp_path / "a/public/letters.pdf", "An eighth-order bandpass network was built.")
+    pdf(tmp_path / "a/public/other.pdf", "A third-order bandpass network and 18 resonators.")
+    s = ArticleStore(tmp_path / "db", Embedder())
+    s.sync(tmp_path / "a")
+    for query in ("eighth-order", "8th order", "Eighth"):
+        assert {i.split("#")[0] for i in words(s, query) if "other" not in i} == {
+            "public/digits.pdf", "public/letters.pdf"}, query
+    assert not any("other" in i for i in words(s, "eighth-order"))
+
+
 def test_word_index_follows_changes_and_access(setup):
     art, s, _, _ = setup
     assert words(s, "prototype") == [] and words(s, "prototype", ("internal",)) == ["internal/secret.pdf"]
