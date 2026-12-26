@@ -153,7 +153,8 @@ def show_card(card, theme: str) -> None:
         if data["S21, dB"].min() <= -80:
             st.caption("Values below −80 dB are shown as −80 dB.")
     else:
-        st.info("The response cannot be calculated: the article gives no full circuit with values and no coupling matrix.")
+        st.info("The response cannot be calculated: the card has no full circuit with values and no coupling matrix, "
+                "or it does not say at which frequencies the filter works.")
     if f.results:
         st.markdown("**Results from the article**")
         st.dataframe(pd.DataFrame([{

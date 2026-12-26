@@ -178,6 +178,7 @@ source (article, book, thesis) → file → section (tree) → element → chunk
   visible when a section is read.
 - Cards are kept in a separate private repository, set by `ARTICLE_RAG_CARDS` in `.env`; [cards](cards) has two examples.
 - `scripts/extract_cards.py` fills cards from articles with Claude, one by one or as a batch for half the price. It costs money.
+- `scripts/read_schematics.py` reads the circuits of the cards from the figures of an article with Claude. It costs money too.
 - `scripts/simulate_hplane.py` calculates waveguide filters from their cards. It needs the simulator library
   `on-simulators`, which is private too; everything else works without it.
 - `circuit.py` calculates S11 and S21 of a circuit of L, C, R, transmission lines, stubs and coupled lines. `planar.py` builds such a

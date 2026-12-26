@@ -49,7 +49,7 @@ def s21(facts: DeviceFacts, freq_hz, source: str = "in", load: str = "out",
 def s_parameters(facts: DeviceFacts, freq_hz, source: str = "in", load: str = "out",
                  line_q: float | Callable[[np.ndarray], np.ndarray] | None = None) -> tuple[np.ndarray, np.ndarray]:
     """(S11, S21). L, C, R, ideal transformers, transmission lines, stubs and coupled lines between any nodes.
-    A port without a stated impedance gets the usual one, see `port_ohm`. Without `line_q`
+    A port without a stated impedance gets the usual one, see `port_ohm`. All other signal ports are terminated. Without `line_q`
     the lines have no loss; `line_q` is their unloaded quality factor, a number or a function of frequency.
     The electrical length grows in proportion to frequency."""
     circuit, ports = facts.circuit, {p.name: p for p in facts.ports}
@@ -124,8 +124,9 @@ def s_parameters(facts: DeviceFacts, freq_hz, source: str = "in", load: str = "o
             row += 1
         else:
             raise ValueError(f"{e.name}: {e.kind} cannot be calculated yet")
-    add(a.node, a.node_minus, 1 / ohm_a)
-    add(b.node, b.node_minus, 1 / ohm_b)
+    for p in facts.ports:  # the other signal ports are matched too
+        if p in (a, b) or p.role == "signal" and p.node:
+            add(p.node, p.node_minus, 1 / port_ohm(p))
     current = np.zeros((w.size, size, 1), complex)
     current[:, index[a.node]] = 1  # 1 A into the source port, the same as an open voltage of ohm_a volts
     if a.node_minus != "0":

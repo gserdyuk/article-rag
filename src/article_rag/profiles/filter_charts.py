@@ -92,10 +92,15 @@ def response(facts: FilterFacts, points: int = 801) -> tuple[pd.DataFrame, tuple
     """Calculated |S21| in dB, the stated band edges in GHz and what it was calculated from.
     None if the card has not enough data."""
     band = _band(facts)
-    if not band:
+    edge = next((v.value for v in (*facts.results, *facts.requirements) if v.quantity == "cutoff_frequency"), None)
+    if band:
+        centre, width = band
+        f = np.linspace(max(centre - 2 * width, centre / 100), centre + 2 * width, points)
+    elif edge and facts.response in ("lowpass", "highpass") and facts.circuit.completeness == "full":
+        f = np.linspace(edge / 100, 3 * edge, points)
+        centre, width = (edge / 2, edge) if facts.response == "lowpass" else (2 * edge, 2 * edge)
+    else:
         return None
-    centre, width = band
-    f = np.linspace(max(centre - 2 * width, centre / 100), centre + 2 * width, points)
     ports = {p.name: p for p in facts.ports}
     if facts.circuit.completeness == "full" and {"in", "out"} <= ports.keys():
         try:

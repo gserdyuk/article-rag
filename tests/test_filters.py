@@ -91,3 +91,17 @@ def test_response_says_that_the_port_impedance_is_assumed():
     for p in facts.ports:
         p.ohm = 75
     assert "taken" not in response(facts)[2]
+
+
+def test_low_pass_response_is_drawn_from_its_cutoff():
+    from article_rag.device import Circuit, Element, Param, Port
+    from article_rag.profiles.filter_charts import response
+    from article_rag.profiles.filters import FilterFacts, FilterResult
+    parts = [Element(name="C1", kind="C", nodes=["a", "0"], params=[Param(name="C", value=1 / (np.pi * 50 * 1e9))]),
+             Element(name="R1", kind="R", nodes=["a", "b"], params=[Param(name="R", value=1e-6)])]
+    facts = FilterFacts(name="x", response="lowpass", circuit=Circuit(completeness="full", elements=parts),
+                        ports=[Port(name="in", node="a"), Port(name="out", node="b")],
+                        results=[FilterResult(quantity="cutoff_frequency", value=1e9, unit="Hz", basis="calculated")])
+    data, band, _ = response(facts)
+    assert band == (0, 1) and data["frequency, GHz"].max() == 3
+    assert np.interp(1, data["frequency, GHz"], data["S21, dB"]) == pytest.approx(-3.01, abs=0.01)

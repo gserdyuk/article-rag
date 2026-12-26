@@ -137,3 +137,12 @@ def test_balanced_circuit_equals_its_half():
     lossy = device(*half.circuit.elements, part("R2", "R", ["z", "0"], R=1e3))
     full.ports = ports
     assert np.allclose(s_parameters(full, F), s_parameters(lossy, F))
+
+
+def test_a_third_port_is_terminated():
+    """A plain junction of three 50 ohm lines: every port sees 25 ohm."""
+    r = [part("R1", "R", ["a", "z"], R=1e-6), part("R2", "R", ["a", "c"], R=1e-6)]
+    facts = device(*r)
+    facts.ports.append(Port(name="third", node="c"))
+    s11, through = s_parameters(facts, F)
+    assert np.allclose(s11, -1 / 3) and np.allclose(through, 2 / 3)
