@@ -186,22 +186,31 @@ def answer_all(retriever: PassageRetriever, questions: Sequence[str], send_inter
     return answers
 
 
+def numbered(a: Answer) -> tuple[list[tuple[str, list[int]]], list[Reference]]:
+    """Statements with the numbers of their sources, and the sources: number n is at place n - 1."""
+    numbers: dict[tuple, int] = {}
+    sources, statements = [], []
+    for text, references in a.statements:
+        marks = []
+        for r in references:
+            key = (r.doc, r.section, r.page)
+            if key not in numbers:
+                sources.append(r)
+                numbers[key] = len(sources)
+            marks.append(numbers[key])
+        statements.append((text, list(dict.fromkeys(marks))))
+    return statements, sources
+
+
 def show(a: Answer) -> str:
     if a.outcome == "none" and a.error:
         return f"No answer because of an error: {a.error}"
     if a.outcome == "none":
         return "There is no answer in the sources."
-    numbers: dict[tuple, int] = {}
-    lines = []
-    for text, references in a.statements:
-        marks = [numbers.setdefault((r.doc, r.section, r.page), len(numbers) + 1) for r in references]
-        lines.append(text + " " + "".join(f"[{m}]" for m in dict.fromkeys(marks)))
+    statements, sources = numbered(a)
+    lines = [text + " " + "".join(f"[{m}]" for m in marks) for text, marks in statements]
     if a.outcome == "partial":
         lines.append("(The sources answer only a part of the question.)")
-    first = {}
-    for _, references in a.statements:
-        for r in references:
-            first.setdefault((r.doc, r.section, r.page), r)
-    lines += [""] + [f"[{n}] {first[key].title}. {first[key].section}, p. {first[key].page}. "
-                     f"“{first[key].quote}” {first[key].link or first[key].doc}" for key, n in numbers.items()]
+    lines += [""] + [f"[{n}] {r.title}. {r.section}, p. {r.page}. “{r.quote}” {r.link or r.doc}"
+                     for n, r in enumerate(sources, start=1)]
     return "\n".join(lines)

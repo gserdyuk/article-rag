@@ -29,12 +29,21 @@ class FilterResult(Result):
     quantity: Quantity
 
 
+class Coupling(Block):
+    """One non-zero entry of the normalized coupling matrix; the matrix is symmetric."""
+
+    a: str = Field(description="S, L or the number of a resonator")
+    b: str = Field(description="S, L or the number of a resonator; the same as `a` for a detuned resonator")
+    value: float
+
+
 class FilterFacts(DeviceFacts):
     KIND: ClassVar[str] = "filter"
     QUANTITIES: ClassVar[dict[str, str]] = QUANTITIES
 
     response: Literal["lowpass", "highpass", "bandpass", "bandstop", "multiband"] | None = None
     order: int | None = Field(None, ge=1)
+    couplings: list[Coupling] = Field(default_factory=list, description="normalized coupling matrix, if stated")
     requirements: list[FilterRequirement] = Field(default_factory=list)
     results: list[FilterResult] = Field(default_factory=list)
 
@@ -63,8 +72,10 @@ Circuit: ideal elements only, as a list of connections. Name the nodes yourself,
 element joins two nodes, a shunt element joins a node and '0'. Units are henry, farad and ohm. Mark it
 full only if every element, connection and value is stated. Figures are missing from the text, so leave
 the circuit empty with completeness none if the connections are not clear.
+Couplings: copy the normalized coupling matrix if its numbers are stated, each pair once. S is the source,
+L is the load. "M12 = M45 = 0.87" is two entries.
 Dimensions: take the final design, not the starting values or parameter sweeps. Copy every listed size
-and convert it to metres (1 mil = 25.4e-6 m). If the unit is not stated, leave the size out.
+and convert it to metres (1 mil = 25.4e-6 m). Zero and negative offsets are sizes too: keep them. If the unit is not stated, leave the size out.
 If the article gives different values of one quantity for this filter, or a stated value does not follow
 from the other stated values, record it in discrepancies and say which value you used. Different values
 from measurement, simulation and calculation are not a discrepancy, and neither is rounding.
@@ -81,7 +92,7 @@ def missing_dimensions(facts: FilterFacts, pages: list[str]) -> list[Dimension]:
     for d in facts.realization.dimensions:
         text = pages[d.page - 1] if d.page <= len(pages) else ""
         numbers = [float(x) for x in re.findall(r"\d+(?:\.\d+)?|\.\d+", text)]
-        if not any(abs(n * unit - d.value) <= 1e-6 * d.value for n in numbers for unit in METRES.values()):
+        if not any(abs(n * unit - abs(d.value)) <= 1e-6 * abs(d.value) for n in numbers for unit in METRES.values()):
             out.append(d)
     return out
 
@@ -112,6 +123,21 @@ def ladder_s21(elements, freq_hz, rs=50.0, rl=50.0, q_l=np.inf, q_c=np.inf) -> n
         m = m @ link
     a, b, c, d = m[:, 0, 0], m[:, 0, 1], m[:, 1, 0], m[:, 1, 1]
     return 2 * np.sqrt(rs * rl) / (a * rl + b + c * rs * rl + d * rs)
+
+
+def coupling_s(couplings: list[Coupling], order: int, f0: float, bandwidth: float, freq_hz) -> tuple[np.ndarray, np.ndarray]:
+    """(S11, S21) of a lossless bandpass filter from its normalized coupling matrix. Narrowband model."""
+    names = ["S", *map(str, range(1, order + 1)), "L"]
+    m = np.zeros((order + 2, order + 2), complex)
+    for c in couplings:
+        i, j = names.index(c.a), names.index(c.b)
+        m[i, j] = m[j, i] = c.value
+    f = np.atleast_1d(np.asarray(freq_hz, float))
+    ends, inside = np.zeros(order + 2), np.ones(order + 2)
+    ends[[0, -1]], inside[[0, -1]] = 1, 0
+    lowpass = f0 / bandwidth * (f / f0 - f0 / f)
+    inverse = np.linalg.inv(m - 1j * np.diag(ends) + lowpass[:, None, None] * np.diag(inside))
+    return 1 + 2j * inverse[:, 0, 0], -2j * inverse[:, -1, 0]
 
 
 def loss_db(s21) -> np.ndarray:

@@ -85,7 +85,7 @@ class Dimension(Block):
         "overall_size", "other",
     ]
     where: str = Field(description="what it belongs to, e.g. 'resonator 1', 'between resonators 2 and 3'")
-    value: float = Field(gt=0, description="metres")
+    value: float = Field(description="metres; an offset may be zero or negative, keep its sign")
     page: int = Field(ge=1, description="page where the value is stated")
 
 

@@ -41,6 +41,15 @@ def test_finite_q_adds_loss():
     assert loss_db(ladder_s21(el, f, 1, 1, q_l=40))[0] > loss_db(ladder_s21(el, f, 1, 1))[0]
 
 
+def test_coupling_matrix_gives_the_stated_return_loss():
+    from article_rag.profiles.filters import Coupling, coupling_s
+    m = {"S1": 1.0137, "12": 0.8653, "23": 0.6357, "34": 0.6357, "45": 0.8653, "5L": 1.0137}  # arXiv 1909.00723, 20 dB
+    f = np.linspace(3.6205e9, 3.7405e9, 2001)
+    s11, s21 = coupling_s([Coupling(a=k[0], b=k[1], value=v) for k, v in m.items()], 5, 3.68e9, 120e6, f)
+    assert np.allclose(abs(s11) ** 2 + abs(s21) ** 2, 1)
+    assert loss_db(s11).min() == pytest.approx(20, abs=0.1)
+
+
 def test_card_rejects_nonsense():
     with pytest.raises(ValidationError):
         FilterFacts(name="x", order=0)
@@ -62,8 +71,8 @@ def test_size_with_wrong_unit_or_invented_is_reported():
     from article_rag.profiles.filters import missing_dimensions
 
     size = lambda symbol, value, page=1: Dimension(symbol=symbol, kind="line_width", where="line", value=value, page=page)
-    pages = ["W1 = 1.52 mm, S1 = 20 mil", "nothing here"]
-    good = [size("W1", 1.52e-3), size("S1", 508e-6)]
+    pages = ["W1 = 1.52 mm, S1 = 20 mil, l1 = 0, ls1 = \u22120.439", "nothing here"]
+    good = [size("W1", 1.52e-3), size("S1", 508e-6), size("d", 0), size("d", -0.439e-3)]
     bad = [size("W1", 1.53e-3), size("W1", 1.52e-3, page=2), size("W1", 1.52e-3, page=9), size("W1", 1.52e-4)]
     facts = FilterFacts(name="x", realization=Realization(dimensions=good + bad))
     assert missing_dimensions(facts, pages) == bad

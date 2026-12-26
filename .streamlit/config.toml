@@ -1,0 +1,8 @@
+[server]
+address = "localhost"  # questions are paid from your key: do not open the page to the network
+
+[client]
+toolbarMode = "viewer"
+
+[browser]
+gatherUsageStats = false
