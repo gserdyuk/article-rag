@@ -1,7 +1,8 @@
 """From the sizes of a printed filter to elements of a circuit. The lines are calculated by the simulator `planar`
-from the separate repository on-simulators. Bends, steps and coupling between parts that are not
-neighbours are not in such a circuit."""
+from the separate repository on-simulators. Every piece is calculated on its own: coupling
+between pieces that are not in one element is not in such a circuit."""
 from collections.abc import Sequence
+from dataclasses import replace
 
 import numpy as np
 
@@ -57,3 +58,49 @@ def quality(line, freq_hz) -> np.ndarray:
     """Unloaded quality factor for `line_q` of circuit.s21; for a pair the mean loss of both modes."""
     modes = load("planar").modes(line, freq_hz).values()
     return len(modes) / sum(1 / m.q for m in modes)
+
+
+def coupled_strips(name: str, nodes: list[str], line, widths: Sequence[float], gaps: Sequence[float], length: float) -> Element:
+    """Any number of strips side by side, as in interdigital, combline and hairpin filters. `nodes`: start and end of
+    strip 1, of strip 2 and so on. `line` gives the substrate and the thickness of the metal. Quasi-static."""
+    if len(nodes) != 2 * len(widths):
+        raise ValueError(f"{name}: every strip needs two nodes")
+    if len(widths) > 9:
+        raise ValueError(f"{name}: more than nine strips are not supported")
+    matrices = load("planar").capacitance_matrices(line, tuple(widths), tuple(gaps))
+    params = [Param(name="length", value=length)]
+    for label, matrix in zip(("c", "air"), matrices):
+        params += [Param(name=f"{label}{i + 1}{j + 1}", value=float(matrix[i, j]))
+                   for i in range(len(widths)) for j in range(i, len(widths))]
+    return Element(name=name, kind="coupled_strips", nodes=nodes, params=params)
+
+
+def _between(name: str, a: str, b: str, first: float, second: float, capacitance: float) -> list[Element]:
+    """Two inductances in series with a capacitance to the ground between them; zero inductance is left out."""
+    def series(suffix, start, end, value):
+        return Element(name=f"{name}{suffix}", kind="L", nodes=[start, end], params=[Param(name="L", value=value)])
+    if first <= 0 and second <= 0:
+        raise ValueError(f"{name}: without inductance both sides are one node, add the capacitance there")
+    middle = a if first <= 0 else b if second <= 0 else f"{name}_mid"
+    parts = [series("a", a, middle, first)] if first > 0 else []
+    parts += [series("b", middle, b, second)] if second > 0 else []
+    if capacitance > 0:
+        parts.append(Element(name=f"{name}c", kind="C", nodes=[middle, "0"], params=[Param(name="C", value=capacitance)]))
+    return parts
+
+
+def step(name: str, a: str, b: str, line, other_w: float) -> list[Element]:
+    """A step in width between node `a` on a strip like `line` and node `b` on a strip `other_w` wide."""
+    planar = load("planar")
+    joint = planar.step(line, other_w)
+    # each side gets a part of the inductance, in proportion to that of its line
+    own, other = (float(m.z0[0] * np.sqrt(m.er_eff[0])) for m in (
+        planar.modes(replace(line, w=w, tan_d=0.0, sigma=None), 1e6)["single"] for w in (line.w, other_w)))
+    return _between(name, a, b, joint.inductance * own / (own + other), joint.inductance * other / (own + other),
+                    joint.capacitance)
+
+
+def bend(name: str, a: str, b: str, line, mitred: bool = False) -> list[Element]:
+    """A right-angle bend between nodes `a` and `b`; the lines end where the corner square begins."""
+    corner = load("planar").bend(line, mitred)
+    return _between(name, a, b, corner.inductance, corner.inductance, corner.capacitance)

@@ -44,6 +44,8 @@ ELEMENTS: dict[str, tuple[int | None, tuple[str, ...]]] = {
     "line": (2, ("z0", "deg", "f")),  # electrical length in degrees at frequency f
     "open_stub": (1, ("z0", "deg", "f")), "short_stub": (1, ("z0", "deg", "f")),
     "coupled_lines": (4, ("z0e", "z0o", "deg", "f")),  # line A start, end, line B start, end; optional deg_o
+    # any number of strips side by side: start and end of strip 1, of strip 2, ...; F/m with and without the dielectric
+    "coupled_strips": (None, ("length",)),  # and c11, c12, c22, ..., air11, air12, air22, ...
     "block": (None, ()),  # another circuit, see `ref`
     "other": (None, ()),
 }
@@ -57,7 +59,8 @@ class Param(Block):
 
 class Element(Block):
     name: str = Field(description="designator in the article, e.g. L1")
-    kind: Literal["L", "C", "R", "transformer", "line", "open_stub", "short_stub", "coupled_lines", "block", "other"]
+    kind: Literal["L", "C", "R", "transformer", "line", "open_stub", "short_stub", "coupled_lines", "coupled_strips",
+                  "block", "other"] = Field(description="coupled_strips is filled in by a program only")
     nodes: list[str] = Field(description="node names in the order fixed for this kind; '0' is ground")
     params: list[Param] = Field(default_factory=list)
     ref: str | None = Field(None, description="for a block: name of a circuit in `blocks` or id of another card")
@@ -179,7 +182,7 @@ def problems(facts: DeviceFacts) -> list[str]:
         where, names = circuit.name, Counter(e.name for e in circuit.elements)
         out += [f"{where}: {n} elements are called {name}" for name, n in names.items() if n > 1]
         uses = Counter(n for e in circuit.elements for n in e.nodes)
-        may_be_free = {n for e in circuit.elements if e.kind == "coupled_lines" for n in e.nodes}  # an open end
+        may_be_free = {n for e in circuit.elements if e.kind.startswith("coupled") for n in e.nodes}  # an open end
         for e in circuit.elements:
             count, params = ELEMENTS[e.kind]
             if count and len(e.nodes) != count:
@@ -187,7 +190,7 @@ def problems(facts: DeviceFacts) -> list[str]:
             missing = set(params) - {p.name for p in e.params}
             if missing and circuit.completeness == "full":
                 out.append(f"{where}: {e.name} has no {', '.join(sorted(missing))}")
-            if e.kind not in ("transformer", "block", "other") and any(p.value <= 0 for p in e.params):
+            if e.kind not in ("transformer", "coupled_strips", "block", "other") and any(p.value <= 0 for p in e.params):
                 out.append(f"{where}: {e.name} is not positive")
             if e.kind == "block":
                 if not e.ref:

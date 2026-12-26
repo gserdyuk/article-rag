@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from article_rag.circuit import s21
+from article_rag.circuit import s21, s_parameters
 from article_rag.device import Circuit, DeviceFacts, Element, Param, Port, problems
 
 F0 = 2e9
@@ -93,3 +93,47 @@ def test_wrong_quality_factor_is_refused():
 def test_line_without_length_or_impedance_is_reported():
     facts = device(part("T1", "line", ["a", "z"], z0=-50, deg=90, f=F0))
     assert "main: T1 is not positive" in problems(facts)
+
+
+def test_reflection_of_a_lossless_circuit():
+    facts = device(part("T1", "line", ["a", "b"], z0=70, deg=60, f=F0), part("O1", "open_stub", ["b"], z0=40, deg=45, f=F0),
+                   part("T2", "line", ["b", "z"], z0=30, deg=110, f=F0), rl=75)
+    s11, s21_ = s_parameters(facts, F)
+    assert np.allclose(np.abs(s11) ** 2 + np.abs(s21_) ** 2, 1)
+    load = device(part("R1", "R", ["a", "z"], R=1e-6), rl=100)
+    assert s_parameters(load, F0)[0][0] == pytest.approx(1 / 3)
+
+
+def test_two_coupled_strips_agree_with_the_pair():
+    c0 = 299792458.0
+    (ze, ee), (zo, eo) = (74.0, 3.2), (34.0, 2.6)
+    ce, co, ae, ao = (np.sqrt(v) / c0 / z for z, v in ((ze, ee), (zo, eo), (ze * np.sqrt(ee), 1), (zo * np.sqrt(eo), 1)))
+    nodes = ["a", "free1", "free2", "z"]
+    strips = part("S", "coupled_strips", nodes, length=0.02, c11=(ce + co) / 2, c22=(ce + co) / 2, c12=(ce - co) / 2,
+                  air11=(ae + ao) / 2, air22=(ae + ao) / 2, air12=(ae - ao) / 2)
+    deg = lambda e: 360 * F0 * 0.02 * np.sqrt(e) / c0
+    pair = part("S", "coupled_lines", nodes, z0e=ze, z0o=zo, deg=deg(ee), deg_o=deg(eo), f=F0)
+    assert np.allclose(s_parameters(device(strips), F, line_q=90), s_parameters(device(pair), F, line_q=90))
+
+
+def test_port_without_an_impedance_gets_50_ohm():
+    parts = [part("L1", "L", ["a", "z"], L=5e-9), part("C1", "C", ["z", "0"], C=2e-12)]
+    assert np.allclose(s21(device(*parts, rs=None, rl=None), F), s21(device(*parts), F))
+
+
+def test_transformer_scales_the_load():
+    facts = device(part("T1", "transformer", ["a", "0", "z", "0"], n=2), rl=50)  # the source sees 4 * 50 ohm
+    s11, through = s_parameters(facts, F)
+    assert np.allclose(s11, 0.6) and np.allclose(through, 0.8)
+    turned = device(part("T1", "transformer", ["a", "0", "0", "z"], n=2), rl=50)
+    assert np.allclose(s21(turned, F), -0.8)
+
+
+def test_balanced_circuit_equals_its_half():
+    half = device(part("L1", "L", ["a", "z"], L=5e-9), part("C1", "C", ["z", "0"], C=2e-12))
+    ports = [Port(name="in", node="a", node_minus="a2"), Port(name="out", node="z", node_minus="z2")]
+    full = device(part("L1", "L", ["a", "z"], L=5e-9), part("L2", "L", ["a2", "z2"], L=5e-9),
+                  part("C1", "C", ["z", "z2"], C=1e-12), part("R1", "R", ["z2", "0"], R=1e3), part("R2", "R", ["z", "0"], R=1e3))
+    lossy = device(*half.circuit.elements, part("R2", "R", ["z", "0"], R=1e3))
+    full.ports = ports
+    assert np.allclose(s_parameters(full, F), s_parameters(lossy, F))

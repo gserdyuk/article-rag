@@ -1,4 +1,4 @@
-"""S21 of a card circuit by nodal analysis. Reads only the root of the card: ports and circuit.
+"""S-parameters of a card circuit by nodal analysis. Reads only the root of the card: ports and circuit.
 
 Transmission lines are kept as equations between the voltages and currents of their ends. Unlike an admittance
 matrix this has no infinite values, also for a line of exactly half a wave."""
@@ -6,34 +6,59 @@ from collections.abc import Callable
 
 import numpy as np
 
-from .device import DeviceFacts, Element
+from .device import DeviceFacts, Element, Port
 
-LINES = ("line", "open_stub", "short_stub", "coupled_lines")
+LINES = ("line", "open_stub", "short_stub", "coupled_lines", "coupled_strips")
+C0 = 299792458.0
+USUAL_OHM = 50.0  # taken when the article does not state the impedance of a port; per conductor of a balanced port
 
 
-def _modes(e: Element) -> tuple[list[tuple[str, str]], np.ndarray, list[float], list[float]]:
-    """Conductors (start, end), mode shapes as columns, impedance and electrical length of every mode."""
+def port_ohm(port: Port) -> float:
+    return port.ohm or USUAL_OHM * (1 if port.node_minus == "0" else 2)
+
+
+def _modes(e: Element):
+    """Conductors (start, end), shapes of the voltages and of the currents as columns, impedance and electrical length
+    of every mode, frequency of this length. The transposed shapes of the currents invert those of the voltages."""
     given = {p.name: p.value for p in e.params}
     if e.kind == "coupled_lines":  # equal strips: the even and the odd mode do not exchange power
         a, a_end, b, b_end = e.nodes
         shapes = np.array([[1.0, 1.0], [1.0, -1.0]]) / np.sqrt(2)
-        return [(a, a_end), (b, b_end)], shapes, [e["z0e"], e["z0o"]], [e["deg"], given.get("deg_o", e["deg"])]
+        return ([(a, a_end), (b, b_end)], shapes, shapes, [e["z0e"], e["z0o"]],
+                [e["deg"], given.get("deg_o", e["deg"])], e["f"])
+    if e.kind == "coupled_strips":
+        count = len(e.nodes) // 2
+        c, air = (np.array([[given[f"{name}{min(i, j) + 1}{max(i, j) + 1}"] for j in range(count)] for i in range(count)])
+                  for name in ("c", "air"))
+        root = np.linalg.cholesky(air)
+        inverse = np.linalg.inv(root)
+        er_eff, turned = np.linalg.eigh(inverse @ c @ inverse.T)
+        slowness = np.sqrt(er_eff) / C0  # s/m
+        return (list(zip(e.nodes[::2], e.nodes[1::2])), inverse.T @ turned, root @ turned, 1 / (C0 * np.sqrt(er_eff)),
+                360e9 * e["length"] * slowness, 1e9)
     # the free end of an open stub is a node of its own; the name cannot clash with a node of the card
     end = {"line": e.nodes[-1], "open_stub": f"\0{e.name}", "short_stub": "0"}[e.kind]
-    return [(e.nodes[0], end)], np.eye(1), [e["z0"]], [e["deg"]]
+    return [(e.nodes[0], end)], np.eye(1), np.eye(1), [e["z0"]], [e["deg"]], e["f"]
 
 
 def s21(facts: DeviceFacts, freq_hz, source: str = "in", load: str = "out",
         line_q: float | Callable[[np.ndarray], np.ndarray] | None = None) -> np.ndarray:
-    """L, C and R between any nodes, transmission lines, stubs and pairs of equal coupled lines. Without `line_q`
+    return s_parameters(facts, freq_hz, source, load, line_q)[1]
+
+
+def s_parameters(facts: DeviceFacts, freq_hz, source: str = "in", load: str = "out",
+                 line_q: float | Callable[[np.ndarray], np.ndarray] | None = None) -> tuple[np.ndarray, np.ndarray]:
+    """(S11, S21). L, C, R, ideal transformers, transmission lines, stubs and coupled lines between any nodes.
+    A port without a stated impedance gets the usual one, see `port_ohm`. Without `line_q`
     the lines have no loss; `line_q` is their unloaded quality factor, a number or a function of frequency.
     The electrical length grows in proportion to frequency."""
     circuit, ports = facts.circuit, {p.name: p for p in facts.ports}
     if circuit.completeness != "full":
         raise ValueError(f"the circuit is {circuit.completeness}, not full")
     a, b = ports[source], ports[load]
-    if not (a.ohm and b.ohm and a.node and b.node) or a.node_minus != "0" or b.node_minus != "0":
-        raise ValueError("both ports need an impedance, a node and a common ground")
+    if not (a.node and b.node):
+        raise ValueError("both ports need a node")
+    ohm_a, ohm_b = port_ohm(a), port_ohm(b)
     freq = np.atleast_1d(np.asarray(freq_hz, float))
     if np.any(freq <= 0):
         raise ValueError("frequency must be positive")
@@ -42,7 +67,8 @@ def s21(facts: DeviceFacts, freq_hz, source: str = "in", load: str = "out",
     ends = {n for conductors, *_ in lines.values() for pair in conductors for n in pair}
     names = sorted(({n for e in circuit.elements for n in e.nodes} | ends) - {"0"})
     index = {n: i for i, n in enumerate(names)}
-    size = len(names) + sum(2 * len(conductors) for conductors, *_ in lines.values())
+    transformers = [e for e in circuit.elements if e.kind == "transformer"]
+    size = len(names) + sum(2 * len(conductors) for conductors, *_ in lines.values()) + len(transformers)
     y = np.zeros((w.size, size, size), complex)
 
     def add(p: str, q: str, value) -> None:
@@ -50,7 +76,7 @@ def s21(facts: DeviceFacts, freq_hz, source: str = "in", load: str = "out",
             if m != "0" and n != "0":
                 y[:, index[m], index[n]] += sign * value
 
-    def add_line(row: int, conductors, shapes, z0, degrees, f0: float) -> None:
+    def add_line(row: int, conductors, volts, amps, z0, degrees, f0: float) -> None:
         """Unknowns from `row`: currents into the starts, then out of the ends, of all conductors."""
         count = len(conductors)
         theta = np.radians(degrees)[None] * freq[:, None] / f0
@@ -61,9 +87,9 @@ def s21(facts: DeviceFacts, freq_hz, source: str = "in", load: str = "out",
                 raise ValueError("line_q must be positive")
             gamma = gamma + theta / (2 * q[:, None])
         z = np.array(z0)
-        cosh = np.einsum("ik,fk,jk->fij", shapes, np.cosh(gamma), shapes)
-        series = np.einsum("ik,fk,jk->fij", shapes, z * np.sinh(gamma), shapes)
-        shunt = np.einsum("ik,fk,jk->fij", shapes, np.sinh(gamma) / z, shapes)
+        cosh = np.einsum("ik,fk,jk->fij", volts, np.cosh(gamma), amps)
+        series = np.einsum("ik,fk,jk->fij", volts, z * np.sinh(gamma), volts)
+        shunt = np.einsum("ik,fk,jk->fij", amps, np.sinh(gamma) / z, amps)
         for i, (start, end) in enumerate(conductors):
             into, out = row + i, row + count + i
             if start != "0":
@@ -74,7 +100,7 @@ def s21(facts: DeviceFacts, freq_hz, source: str = "in", load: str = "out",
             y[:, out, into] += 1  # I(start) = sinh / z0 V(end) + cosh I(end)
             for j, (_, far) in enumerate(conductors):
                 y[:, into, row + count + j] -= series[:, i, j]
-                y[:, out, row + count + j] -= cosh[:, i, j]
+                y[:, out, row + count + j] -= cosh[:, j, i]
                 if far != "0":
                     y[:, into, index[far]] -= cosh[:, i, j]
                     y[:, out, index[far]] -= shunt[:, i, j]
@@ -88,13 +114,22 @@ def s21(facts: DeviceFacts, freq_hz, source: str = "in", load: str = "out",
         elif e.kind == "R":
             add(*e.nodes, 1 / e["R"])
         elif e.kind in LINES:
-            add_line(row, *lines[e.name], e["f"])
+            add_line(row, *lines[e.name])
             row += 2 * len(lines[e.name][0])
+        elif e.kind == "transformer":  # the unknown is the current into the primary; V1 = n V2, I2 = -n I1
+            for node, turns in zip(e.nodes, (1, -1, -e["n"], e["n"])):
+                if node != "0":
+                    y[:, index[node], row] += turns
+                    y[:, row, index[node]] += turns
+            row += 1
         else:
             raise ValueError(f"{e.name}: {e.kind} cannot be calculated yet")
-    add(a.node, "0", 1 / a.ohm)
-    add(b.node, "0", 1 / b.ohm)
+    add(a.node, a.node_minus, 1 / ohm_a)
+    add(b.node, b.node_minus, 1 / ohm_b)
     current = np.zeros((w.size, size, 1), complex)
-    current[:, index[a.node]] = 1  # 1 A into the source port, the same as an open voltage of a.ohm volts
-    v = np.linalg.solve(y, current)[:, index[b.node], 0]
-    return 2 * v / np.sqrt(a.ohm * b.ohm)
+    current[:, index[a.node]] = 1  # 1 A into the source port, the same as an open voltage of ohm_a volts
+    if a.node_minus != "0":
+        current[:, index[a.node_minus]] = -1
+    v = np.linalg.solve(y, current)[:, :, 0]
+    v_a, v_b = (v[:, index[p.node]] - (v[:, index[p.node_minus]] if p.node_minus != "0" else 0) for p in (a, b))
+    return 2 * v_a / ohm_a - 1, 2 * v_b / np.sqrt(ohm_a * ohm_b)

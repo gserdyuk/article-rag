@@ -76,3 +76,18 @@ def test_size_with_wrong_unit_or_invented_is_reported():
     bad = [size("W1", 1.53e-3), size("W1", 1.52e-3, page=2), size("W1", 1.52e-3, page=9), size("W1", 1.52e-4)]
     facts = FilterFacts(name="x", realization=Realization(dimensions=good + bad))
     assert missing_dimensions(facts, pages) == bad
+
+
+def test_response_says_that_the_port_impedance_is_assumed():
+    from article_rag.device import Circuit, Element, Param, Port
+    from article_rag.profiles.filter_charts import response
+    from article_rag.profiles.filters import FilterFacts, FilterResult
+    coil = Element(name="L1", kind="L", nodes=["a", "b"], params=[Param(name="L", value=1e-9)])
+    facts = FilterFacts(name="x", circuit=Circuit(completeness="full", elements=[coil]),
+                        ports=[Port(name="in", node="a"), Port(name="out", node="b")],
+                        results=[FilterResult(quantity=q, value=v, unit="Hz", basis="simulated")
+                                 for q, v in (("center_frequency", 2e9), ("bandwidth", 1e8))])
+    assert response(facts)[2].endswith("taken 50 Ω")
+    for p in facts.ports:
+        p.ohm = 75
+    assert "taken" not in response(facts)[2]

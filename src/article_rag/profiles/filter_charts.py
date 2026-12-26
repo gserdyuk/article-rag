@@ -8,7 +8,7 @@ import numpy as np
 import pandas as pd
 
 from ..cards import Card
-from ..circuit import s21
+from ..circuit import port_ohm, s21
 from .filters import FilterFacts, coupling_s, loss_db
 
 # The first word that occurs in the technology or layout decides. The order matters: "CPW" before "microstrip".
@@ -100,6 +100,9 @@ def response(facts: FilterFacts, points: int = 801) -> tuple[pd.DataFrame, tuple
     if facts.circuit.completeness == "full" and {"in", "out"} <= ports.keys():
         try:
             s, source = s21(facts, f), "circuit of the card, lossless"
+            if not (ports["in"].ohm and ports["out"].ohm):
+                source += "; the article states no port impedance, taken "
+                source += " and ".join(f"{x:g}" for x in sorted({port_ohm(ports["in"]), port_ohm(ports["out"])})) + " Ω"
         except ValueError:  # an element or a port that the calculation does not know
             return None
     elif facts.couplings and facts.order:

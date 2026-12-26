@@ -177,11 +177,12 @@ source (article, book, thesis) → file → section (tree) → element → chunk
 - Reference lists, exercises, indexes, tables of contents, code, formulas and axis labels are not searched. They are
   visible when a section is read.
 - Cards are kept in a separate private repository, set by `ARTICLE_RAG_CARDS` in `.env`; [cards](cards) has two examples.
+- `scripts/extract_cards.py` fills cards from articles with Claude, one by one or as a batch for half the price. It costs money.
 - `scripts/simulate_hplane.py` calculates waveguide filters from their cards. It needs the simulator library
   `on-simulators`, which is private too; everything else works without it.
-- `circuit.py` calculates S21 of a circuit of L, C, R, transmission lines, stubs and coupled lines. `planar.py` builds such a
-  circuit from the sizes of a microstrip or stripline filter; it needs `on-simulators` as well. Open ends and
-  the inductance of grounding vias are included, bends and steps in width are not.
+- `circuit.py` calculates S11 and S21 of a circuit of L, C, R, transmission lines, stubs and coupled lines. `planar.py` builds such a
+  circuit from the sizes of a microstrip or stripline filter; it needs `on-simulators` as well. It knows
+  open ends, steps in width, bends, grounding vias and any number of strips side by side (interdigital, combline).
 
 ## Limits
 
