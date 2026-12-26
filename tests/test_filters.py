@@ -3,15 +3,15 @@ import pytest
 from pydantic import ValidationError
 
 from article_rag.metrics import field_scores, precision_at_k, recall_at_k
-from article_rag.profiles.filters import Element, FilterFacts, ladder_s21, loss_db
+from article_rag.profiles.filters import Branch, FilterFacts, ladder_s21, loss_db
 
 W1 = 1 / (2 * np.pi)  # 1 rad/s in Hz
 
 
 def ladder(g, r0=1.0, w0=1.0):
     return [
-        Element(place="shunt", kind="C", value=x / (r0 * w0)) if i % 2 == 0
-        else Element(place="series", kind="L", value=x * r0 / w0)
+        Branch(place="shunt", kind="C", value=x / (r0 * w0)) if i % 2 == 0
+        else Branch(place="series", kind="L", value=x * r0 / w0)
         for i, x in enumerate(g)
     ]
 
@@ -43,7 +43,7 @@ def test_finite_q_adds_loss():
 
 def test_card_rejects_nonsense():
     with pytest.raises(ValidationError):
-        FilterFacts(name="x", basis="measured", evidence=[], fbw=-0.05)
+        FilterFacts(name="x", order=0)
 
 
 def test_metrics():
@@ -58,11 +58,12 @@ def test_metrics():
 
 
 def test_size_with_wrong_unit_or_invented_is_reported():
-    from article_rag.profiles.filters import Dimension, missing_dimensions
+    from article_rag.device import Dimension, Realization
+    from article_rag.profiles.filters import missing_dimensions
 
     size = lambda symbol, value, page=1: Dimension(symbol=symbol, kind="line_width", where="line", value=value, page=page)
     pages = ["W1 = 1.52 mm, S1 = 20 mil", "nothing here"]
     good = [size("W1", 1.52e-3), size("S1", 508e-6)]
     bad = [size("W1", 1.53e-3), size("W1", 1.52e-3, page=2), size("W1", 1.52e-3, page=9), size("W1", 1.52e-4)]
-    facts = FilterFacts(name="x", basis="measured", evidence=[], dimensions=good + bad)
+    facts = FilterFacts(name="x", realization=Realization(dimensions=good + bad))
     assert missing_dimensions(facts, pages) == bad

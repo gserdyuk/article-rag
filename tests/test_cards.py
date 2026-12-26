@@ -2,9 +2,10 @@ import pytest
 from pydantic import ValidationError
 
 from article_rag.cards import ROOT, Card, Origin, cards_dir, from_article, load, save
+from article_rag.device import DeviceFacts, problems
 from article_rag.profiles.filters import ArticleFacts, FilterFacts
 
-FACTS = FilterFacts(name="x", basis="simulated", evidence=[], fbw=0.05)
+FACTS = FilterFacts(name="x", order=3)
 
 
 def test_origin_must_be_explained():
@@ -36,4 +37,17 @@ def test_new_cards_go_to_the_configured_folder(tmp_path, monkeypatch):
 
 
 def test_examples_match_the_format():
-    assert len(load(ROOT / "cards")) > 1
+    cards = load(ROOT / "cards")
+    assert len(cards) > 1 and not any(problems(c.facts) for c in cards.values())
+
+
+def test_kind_and_format_are_checked():
+    origin = {"kind": "synthesized"}
+    good = Card(id="a", origin=origin, facts=FACTS).model_dump()
+    assert good["kind"] == "filter" and good["facts"]["order"] == 3  # fields of the kind are not lost
+    assert type(Card.model_validate(good).facts) is FilterFacts
+    for bad in (good | {"kind": "amplifier"}, {k: v for k, v in good.items() if k != "format"}):
+        with pytest.raises(ValidationError):
+            Card.model_validate(bad)
+    with pytest.raises(ValidationError):
+        Card(id="a", origin=origin, facts=DeviceFacts(name="x"))

@@ -1,1266 +1,2738 @@
 [
  {
+  "format": 2,
   "id": "arxiv:2606.29790#1",
+  "kind": "filter",
   "origin": {
    "kind": "published",
    "source": "arxiv:2606.29790",
    "parent": null,
-   "note": null
+   "note": null,
+   "filled_by": "claude-opus-5-6"
   },
+  "check": {
+   "status": "calculated",
+   "note": "lossless circuit, equal-ripple band: center 148.4 GHz (stated 150), width 45.1 GHz (stated 45), ripple up to 0.23 dB (stated 0.2)"
+  },
+  "curves": [],
   "facts": {
    "name": "150 GHz ideal lumped element BPF (equivalent circuit)",
-   "basis": "calculated",
-   "response": "bandpass",
-   "order": 8,
-   "technology": "lumped LC",
-   "f0_hz": 150000000000.0,
-   "fbw": 0.3,
-   "insertion_loss_db": null,
-   "return_loss_db": 13.5,
-   "unloaded_q": null,
-   "source_ohm": 90.0,
-   "load_ohm": 90.0,
-   "elements": [
+   "purpose": null,
+   "ports": [
     {
-     "name": "Ca01",
-     "place": "shunt",
-     "kind": "C",
-     "value": 4.9e-15
+     "name": "in",
+     "role": "signal",
+     "ohm": 90.0,
+     "balanced": null,
+     "node": "n1",
+     "node_minus": "0"
     },
     {
-     "name": "Cb01",
-     "place": "series",
-     "kind": "C",
-     "value": 4.41e-14
-    },
-    {
-     "name": "Cc01",
-     "place": "shunt",
-     "kind": "C",
-     "value": 2.26e-14
-    },
-    {
-     "name": "Lr1",
-     "place": "series",
-     "kind": "L",
-     "value": 5.03e-11
-    },
-    {
-     "name": "Ca12",
-     "place": "shunt",
-     "kind": "C",
-     "value": 6.26e-14
-    },
-    {
-     "name": "Cb12",
-     "place": "series",
-     "kind": "C",
-     "value": 4.41e-14
-    },
-    {
-     "name": "Cc12",
-     "place": "shunt",
-     "kind": "C",
-     "value": 1.68e-14
-    },
-    {
-     "name": "Lr2",
-     "place": "series",
-     "kind": "L",
-     "value": 5.03e-11
-    },
-    {
-     "name": "Ca23",
-     "place": "shunt",
-     "kind": "C",
-     "value": 3.55e-14
-    },
-    {
-     "name": "Cb23",
-     "place": "series",
-     "kind": "C",
-     "value": 1.78e-14
-    },
-    {
-     "name": "Cc23",
-     "place": "shunt",
-     "kind": "C",
-     "value": 3.26e-14
-    },
-    {
-     "name": "Lr3",
-     "place": "series",
-     "kind": "L",
-     "value": 5.03e-11
-    },
-    {
-     "name": "Ca34",
-     "place": "shunt",
-     "kind": "C",
-     "value": 3.42e-14
-    },
-    {
-     "name": "Cb34",
-     "place": "series",
-     "kind": "C",
-     "value": 1.61e-14
-    },
-    {
-     "name": "Cc34",
-     "place": "shunt",
-     "kind": "C",
-     "value": 3.37e-14
-    },
-    {
-     "name": "Lr4",
-     "place": "series",
-     "kind": "L",
-     "value": 5.03e-11
-    },
-    {
-     "name": "Ca45",
-     "place": "shunt",
-     "kind": "C",
-     "value": 3.4e-14
-    },
-    {
-     "name": "Cb45",
-     "place": "series",
-     "kind": "C",
-     "value": 1.59e-14
-    },
-    {
-     "name": "Cc45",
-     "place": "shunt",
-     "kind": "C",
-     "value": 3.4e-14
-    },
-    {
-     "name": "Lr5",
-     "place": "series",
-     "kind": "L",
-     "value": 5.03e-11
-    },
-    {
-     "name": "Ca56",
-     "place": "shunt",
-     "kind": "C",
-     "value": 3.37e-14
-    },
-    {
-     "name": "Cb56",
-     "place": "series",
-     "kind": "C",
-     "value": 1.61e-14
-    },
-    {
-     "name": "Cc56",
-     "place": "shunt",
-     "kind": "C",
-     "value": 3.42e-14
-    },
-    {
-     "name": "Lr6",
-     "place": "series",
-     "kind": "L",
-     "value": 5.03e-11
-    },
-    {
-     "name": "Ca67",
-     "place": "shunt",
-     "kind": "C",
-     "value": 3.26e-14
-    },
-    {
-     "name": "Cb67",
-     "place": "series",
-     "kind": "C",
-     "value": 1.78e-14
-    },
-    {
-     "name": "Cc67",
-     "place": "shunt",
-     "kind": "C",
-     "value": 3.55e-14
-    },
-    {
-     "name": "Lr7",
-     "place": "series",
-     "kind": "L",
-     "value": 5.03e-11
-    },
-    {
-     "name": "Ca78",
-     "place": "shunt",
-     "kind": "C",
-     "value": 1.68e-14
-    },
-    {
-     "name": "Cb78",
-     "place": "series",
-     "kind": "C",
-     "value": 4.41e-14
-    },
-    {
-     "name": "Cc78",
-     "place": "shunt",
-     "kind": "C",
-     "value": 6.26e-14
-    },
-    {
-     "name": "Lr8",
-     "place": "series",
-     "kind": "L",
-     "value": 5.03e-11
-    },
-    {
-     "name": "Ca89",
-     "place": "shunt",
-     "kind": "C",
-     "value": 2.26e-14
-    },
-    {
-     "name": "Cb89",
-     "place": "series",
-     "kind": "C",
-     "value": 4.41e-14
-    },
-    {
-     "name": "Cc89",
-     "place": "shunt",
-     "kind": "C",
-     "value": 4.9e-15
+     "name": "out",
+     "role": "signal",
+     "ohm": 90.0,
+     "balanced": null,
+     "node": "n18",
+     "node_minus": "0"
     }
    ],
-   "topology": null,
-   "dimensions": [],
-   "materials": [],
+   "circuit": {
+    "name": "main",
+    "completeness": "full",
+    "pins": [],
+    "elements": [
+     {
+      "name": "Ca01",
+      "kind": "C",
+      "nodes": [
+       "n1",
+       "0"
+      ],
+      "params": [
+       {
+        "name": "C",
+        "value": 4.9e-15
+       }
+      ],
+      "ref": null
+     },
+     {
+      "name": "Cb01",
+      "kind": "C",
+      "nodes": [
+       "n1",
+       "n2"
+      ],
+      "params": [
+       {
+        "name": "C",
+        "value": 4.41e-14
+       }
+      ],
+      "ref": null
+     },
+     {
+      "name": "Cc01",
+      "kind": "C",
+      "nodes": [
+       "n2",
+       "0"
+      ],
+      "params": [
+       {
+        "name": "C",
+        "value": 2.26e-14
+       }
+      ],
+      "ref": null
+     },
+     {
+      "name": "Lr1",
+      "kind": "L",
+      "nodes": [
+       "n2",
+       "n3"
+      ],
+      "params": [
+       {
+        "name": "L",
+        "value": 5.03e-11
+       }
+      ],
+      "ref": null
+     },
+     {
+      "name": "Ca12",
+      "kind": "C",
+      "nodes": [
+       "n3",
+       "0"
+      ],
+      "params": [
+       {
+        "name": "C",
+        "value": 6.26e-14
+       }
+      ],
+      "ref": null
+     },
+     {
+      "name": "Cb12",
+      "kind": "C",
+      "nodes": [
+       "n3",
+       "n4"
+      ],
+      "params": [
+       {
+        "name": "C",
+        "value": 4.41e-14
+       }
+      ],
+      "ref": null
+     },
+     {
+      "name": "Cc12",
+      "kind": "C",
+      "nodes": [
+       "n4",
+       "0"
+      ],
+      "params": [
+       {
+        "name": "C",
+        "value": 1.68e-14
+       }
+      ],
+      "ref": null
+     },
+     {
+      "name": "Lr2",
+      "kind": "L",
+      "nodes": [
+       "n4",
+       "n5"
+      ],
+      "params": [
+       {
+        "name": "L",
+        "value": 5.03e-11
+       }
+      ],
+      "ref": null
+     },
+     {
+      "name": "Ca23",
+      "kind": "C",
+      "nodes": [
+       "n5",
+       "0"
+      ],
+      "params": [
+       {
+        "name": "C",
+        "value": 3.55e-14
+       }
+      ],
+      "ref": null
+     },
+     {
+      "name": "Cb23",
+      "kind": "C",
+      "nodes": [
+       "n5",
+       "n6"
+      ],
+      "params": [
+       {
+        "name": "C",
+        "value": 1.78e-14
+       }
+      ],
+      "ref": null
+     },
+     {
+      "name": "Cc23",
+      "kind": "C",
+      "nodes": [
+       "n6",
+       "0"
+      ],
+      "params": [
+       {
+        "name": "C",
+        "value": 3.26e-14
+       }
+      ],
+      "ref": null
+     },
+     {
+      "name": "Lr3",
+      "kind": "L",
+      "nodes": [
+       "n6",
+       "n7"
+      ],
+      "params": [
+       {
+        "name": "L",
+        "value": 5.03e-11
+       }
+      ],
+      "ref": null
+     },
+     {
+      "name": "Ca34",
+      "kind": "C",
+      "nodes": [
+       "n7",
+       "0"
+      ],
+      "params": [
+       {
+        "name": "C",
+        "value": 3.42e-14
+       }
+      ],
+      "ref": null
+     },
+     {
+      "name": "Cb34",
+      "kind": "C",
+      "nodes": [
+       "n7",
+       "n8"
+      ],
+      "params": [
+       {
+        "name": "C",
+        "value": 1.61e-14
+       }
+      ],
+      "ref": null
+     },
+     {
+      "name": "Cc34",
+      "kind": "C",
+      "nodes": [
+       "n8",
+       "0"
+      ],
+      "params": [
+       {
+        "name": "C",
+        "value": 3.37e-14
+       }
+      ],
+      "ref": null
+     },
+     {
+      "name": "Lr4",
+      "kind": "L",
+      "nodes": [
+       "n8",
+       "n9"
+      ],
+      "params": [
+       {
+        "name": "L",
+        "value": 5.03e-11
+       }
+      ],
+      "ref": null
+     },
+     {
+      "name": "Ca45",
+      "kind": "C",
+      "nodes": [
+       "n9",
+       "0"
+      ],
+      "params": [
+       {
+        "name": "C",
+        "value": 3.4e-14
+       }
+      ],
+      "ref": null
+     },
+     {
+      "name": "Cb45",
+      "kind": "C",
+      "nodes": [
+       "n9",
+       "n10"
+      ],
+      "params": [
+       {
+        "name": "C",
+        "value": 1.59e-14
+       }
+      ],
+      "ref": null
+     },
+     {
+      "name": "Cc45",
+      "kind": "C",
+      "nodes": [
+       "n10",
+       "0"
+      ],
+      "params": [
+       {
+        "name": "C",
+        "value": 3.4e-14
+       }
+      ],
+      "ref": null
+     },
+     {
+      "name": "Lr5",
+      "kind": "L",
+      "nodes": [
+       "n10",
+       "n11"
+      ],
+      "params": [
+       {
+        "name": "L",
+        "value": 5.03e-11
+       }
+      ],
+      "ref": null
+     },
+     {
+      "name": "Ca56",
+      "kind": "C",
+      "nodes": [
+       "n11",
+       "0"
+      ],
+      "params": [
+       {
+        "name": "C",
+        "value": 3.37e-14
+       }
+      ],
+      "ref": null
+     },
+     {
+      "name": "Cb56",
+      "kind": "C",
+      "nodes": [
+       "n11",
+       "n12"
+      ],
+      "params": [
+       {
+        "name": "C",
+        "value": 1.61e-14
+       }
+      ],
+      "ref": null
+     },
+     {
+      "name": "Cc56",
+      "kind": "C",
+      "nodes": [
+       "n12",
+       "0"
+      ],
+      "params": [
+       {
+        "name": "C",
+        "value": 3.42e-14
+       }
+      ],
+      "ref": null
+     },
+     {
+      "name": "Lr6",
+      "kind": "L",
+      "nodes": [
+       "n12",
+       "n13"
+      ],
+      "params": [
+       {
+        "name": "L",
+        "value": 5.03e-11
+       }
+      ],
+      "ref": null
+     },
+     {
+      "name": "Ca67",
+      "kind": "C",
+      "nodes": [
+       "n13",
+       "0"
+      ],
+      "params": [
+       {
+        "name": "C",
+        "value": 3.26e-14
+       }
+      ],
+      "ref": null
+     },
+     {
+      "name": "Cb67",
+      "kind": "C",
+      "nodes": [
+       "n13",
+       "n14"
+      ],
+      "params": [
+       {
+        "name": "C",
+        "value": 1.78e-14
+       }
+      ],
+      "ref": null
+     },
+     {
+      "name": "Cc67",
+      "kind": "C",
+      "nodes": [
+       "n14",
+       "0"
+      ],
+      "params": [
+       {
+        "name": "C",
+        "value": 3.55e-14
+       }
+      ],
+      "ref": null
+     },
+     {
+      "name": "Lr7",
+      "kind": "L",
+      "nodes": [
+       "n14",
+       "n15"
+      ],
+      "params": [
+       {
+        "name": "L",
+        "value": 5.03e-11
+       }
+      ],
+      "ref": null
+     },
+     {
+      "name": "Ca78",
+      "kind": "C",
+      "nodes": [
+       "n15",
+       "0"
+      ],
+      "params": [
+       {
+        "name": "C",
+        "value": 1.68e-14
+       }
+      ],
+      "ref": null
+     },
+     {
+      "name": "Cb78",
+      "kind": "C",
+      "nodes": [
+       "n15",
+       "n16"
+      ],
+      "params": [
+       {
+        "name": "C",
+        "value": 4.41e-14
+       }
+      ],
+      "ref": null
+     },
+     {
+      "name": "Cc78",
+      "kind": "C",
+      "nodes": [
+       "n16",
+       "0"
+      ],
+      "params": [
+       {
+        "name": "C",
+        "value": 6.26e-14
+       }
+      ],
+      "ref": null
+     },
+     {
+      "name": "Lr8",
+      "kind": "L",
+      "nodes": [
+       "n16",
+       "n17"
+      ],
+      "params": [
+       {
+        "name": "L",
+        "value": 5.03e-11
+       }
+      ],
+      "ref": null
+     },
+     {
+      "name": "Ca89",
+      "kind": "C",
+      "nodes": [
+       "n17",
+       "0"
+      ],
+      "params": [
+       {
+        "name": "C",
+        "value": 2.26e-14
+       }
+      ],
+      "ref": null
+     },
+     {
+      "name": "Cb89",
+      "kind": "C",
+      "nodes": [
+       "n17",
+       "n18"
+      ],
+      "params": [
+       {
+        "name": "C",
+        "value": 4.41e-14
+       }
+      ],
+      "ref": null
+     },
+     {
+      "name": "Cc89",
+      "kind": "C",
+      "nodes": [
+       "n18",
+       "0"
+      ],
+      "params": [
+       {
+        "name": "C",
+        "value": 4.9e-15
+       }
+      ],
+      "ref": null
+     }
+    ]
+   },
+   "blocks": [],
+   "realization": {
+    "technology": "lumped LC",
+    "layout": null,
+    "materials": [],
+    "dimensions": []
+   },
+   "requirements": [],
+   "models": [
+    {
+     "name": "ideal circuit",
+     "analysis": "ac",
+     "tool": null,
+     "includes": "",
+     "limits": ""
+    }
+   ],
+   "results": [
+    {
+     "quantity": "center_frequency",
+     "value": 150000000000.0,
+     "unit": "Hz",
+     "relation": "=",
+     "f_from": null,
+     "f_to": null,
+     "ports": "",
+     "conditions": "",
+     "basis": "calculated",
+     "model": "ideal circuit",
+     "evidence": [
+      {
+       "page": 2,
+       "quote": "150 45 50.3 4.9 44.1"
+      }
+     ]
+    },
+    {
+     "quantity": "fractional_bandwidth",
+     "value": 0.3,
+     "unit": "1",
+     "relation": "=",
+     "f_from": null,
+     "f_to": null,
+     "ports": "",
+     "conditions": "",
+     "basis": "calculated",
+     "model": "ideal circuit",
+     "evidence": [
+      {
+       "page": 2,
+       "quote": "150 45 50.3 4.9 44.1"
+      }
+     ]
+    },
+    {
+     "quantity": "return_loss",
+     "value": 13.5,
+     "unit": "dB",
+     "relation": "=",
+     "f_from": null,
+     "f_to": null,
+     "ports": "",
+     "conditions": "",
+     "basis": "calculated",
+     "model": "ideal circuit",
+     "evidence": [
+      {
+       "page": 4,
+       "quote": "corresponding to an ideal return loss of 13.5 dB"
+      }
+     ]
+    }
+   ],
+   "discrepancies": [],
    "evidence": [
     {
-     "field": "response",
      "page": 2,
-     "quote": "We have set 8th-order Chebyshev BPFs with three bands"
+     "quote": "We have set 8th-order Chebyshev BPFs with three bands",
+     "field": "response"
     },
     {
-     "field": "order",
      "page": 2,
-     "quote": "We have set 8th-order Chebyshev BPFs with three bands"
+     "quote": "We have set 8th-order Chebyshev BPFs with three bands",
+     "field": "order"
     },
     {
-     "field": "technology",
      "page": 2,
-     "quote": "IDEAL LUMPED ELEMENT VALUES FOR THE 8TH-ORDER BPFS"
+     "quote": "IDEAL LUMPED ELEMENT VALUES FOR THE 8TH-ORDER BPFS",
+     "field": "realization.technology"
     },
     {
-     "field": "f0_hz",
      "page": 2,
-     "quote": "150 45 50.3 4.9 44.1"
+     "quote": "impedances (RA, RB) were both 90 Ω",
+     "field": "ports"
     },
     {
-     "field": "fbw",
      "page": 2,
-     "quote": "150 45 50.3 4.9 44.1"
+     "quote": "150 45 50.3 4.9 44.1 22.6 62.6 44.1 16.8 35.5 17.8 32.6",
+     "field": "circuit"
     },
     {
-     "field": "return_loss_db",
-     "page": 4,
-     "quote": "corresponding to an ideal return loss of 13.5 dB"
-    },
-    {
-     "field": "source_ohm",
      "page": 2,
-     "quote": "impedances (RA, RB) were both 90 Ω"
-    },
-    {
-     "field": "load_ohm",
-     "page": 2,
-     "quote": "impedances (RA, RB) were both 90 Ω"
-    },
-    {
-     "field": "elements",
-     "page": 2,
-     "quote": "150 45 50.3 4.9 44.1 22.6 62.6 44.1 16.8 35.5 17.8 32.6"
-    },
-    {
-     "field": "elements",
-     "page": 2,
-     "quote": "Regarding the symmetry, Ca(n,n+1) = Cc(N−n,N−n+1)"
+     "quote": "Regarding the symmetry, Ca(n,n+1) = Cc(N−n,N−n+1)",
+     "field": "circuit"
     }
-   ]
+   ],
+   "response": "bandpass",
+   "order": 8
   }
  },
  {
+  "format": 2,
   "id": "arxiv:2606.29790#2",
+  "kind": "filter",
   "origin": {
    "kind": "published",
    "source": "arxiv:2606.29790",
    "parent": null,
-   "note": null
+   "note": null,
+   "filled_by": "claude-opus-5-6"
   },
+  "check": {
+   "status": "calculated",
+   "note": "lossless circuit, equal-ripple band: center 219.2 GHz (stated 220), width 39.7 GHz (stated 40), ripple up to 0.18 dB (stated 0.2)"
+  },
+  "curves": [],
   "facts": {
    "name": "220 GHz ideal lumped element BPF (equivalent circuit)",
-   "basis": "calculated",
-   "response": "bandpass",
-   "order": 8,
-   "technology": "lumped LC",
-   "f0_hz": 220000000000.0,
-   "fbw": 0.1818,
-   "insertion_loss_db": null,
-   "return_loss_db": 13.5,
-   "unloaded_q": null,
-   "source_ohm": 90.0,
-   "load_ohm": 90.0,
-   "elements": [
+   "purpose": null,
+   "ports": [
     {
-     "name": "Ca01",
-     "place": "shunt",
-     "kind": "C",
-     "value": 3.2e-15
+     "name": "in",
+     "role": "signal",
+     "ohm": 90.0,
+     "balanced": null,
+     "node": "n1",
+     "node_minus": "0"
     },
     {
-     "name": "Cb01",
-     "place": "series",
-     "kind": "C",
-     "value": 9.5e-15
-    },
-    {
-     "name": "Cc01",
-     "place": "shunt",
-     "kind": "C",
-     "value": 1.17e-14
-    },
-    {
-     "name": "Lr1",
-     "place": "series",
-     "kind": "L",
-     "value": 4.67e-11
-    },
-    {
-     "name": "Ca12",
-     "place": "shunt",
-     "kind": "C",
-     "value": 2.79e-14
-    },
-    {
-     "name": "Cb12",
-     "place": "series",
-     "kind": "C",
-     "value": 9.5e-15
-    },
-    {
-     "name": "Cc12",
-     "place": "shunt",
-     "kind": "C",
-     "value": 1.47e-14
-    },
-    {
-     "name": "Lr2",
-     "place": "series",
-     "kind": "L",
-     "value": 4.67e-11
-    },
-    {
-     "name": "Ca23",
-     "place": "shunt",
-     "kind": "C",
-     "value": 1.92e-14
-    },
-    {
-     "name": "Cb23",
-     "place": "series",
-     "kind": "C",
-     "value": 4.9e-15
-    },
-    {
-     "name": "Cc23",
-     "place": "shunt",
-     "kind": "C",
-     "value": 1.84e-14
-    },
-    {
-     "name": "Lr3",
-     "place": "series",
-     "kind": "L",
-     "value": 4.67e-11
-    },
-    {
-     "name": "Ca34",
-     "place": "shunt",
-     "kind": "C",
-     "value": 1.89e-14
-    },
-    {
-     "name": "Cb34",
-     "place": "series",
-     "kind": "C",
-     "value": 4.5e-15
-    },
-    {
-     "name": "Cc34",
-     "place": "shunt",
-     "kind": "C",
-     "value": 1.87e-14
-    },
-    {
-     "name": "Lr4",
-     "place": "series",
-     "kind": "L",
-     "value": 4.67e-11
-    },
-    {
-     "name": "Ca45",
-     "place": "shunt",
-     "kind": "C",
-     "value": 1.88e-14
-    },
-    {
-     "name": "Cb45",
-     "place": "series",
-     "kind": "C",
-     "value": 4.5e-15
-    },
-    {
-     "name": "Cc45",
-     "place": "shunt",
-     "kind": "C",
-     "value": 1.88e-14
-    },
-    {
-     "name": "Lr5",
-     "place": "series",
-     "kind": "L",
-     "value": 4.67e-11
-    },
-    {
-     "name": "Ca56",
-     "place": "shunt",
-     "kind": "C",
-     "value": 1.87e-14
-    },
-    {
-     "name": "Cb56",
-     "place": "series",
-     "kind": "C",
-     "value": 4.5e-15
-    },
-    {
-     "name": "Cc56",
-     "place": "shunt",
-     "kind": "C",
-     "value": 1.89e-14
-    },
-    {
-     "name": "Lr6",
-     "place": "series",
-     "kind": "L",
-     "value": 4.67e-11
-    },
-    {
-     "name": "Ca67",
-     "place": "shunt",
-     "kind": "C",
-     "value": 1.84e-14
-    },
-    {
-     "name": "Cb67",
-     "place": "series",
-     "kind": "C",
-     "value": 4.9e-15
-    },
-    {
-     "name": "Cc67",
-     "place": "shunt",
-     "kind": "C",
-     "value": 1.92e-14
-    },
-    {
-     "name": "Lr7",
-     "place": "series",
-     "kind": "L",
-     "value": 4.67e-11
-    },
-    {
-     "name": "Ca78",
-     "place": "shunt",
-     "kind": "C",
-     "value": 1.47e-14
-    },
-    {
-     "name": "Cb78",
-     "place": "series",
-     "kind": "C",
-     "value": 9.5e-15
-    },
-    {
-     "name": "Cc78",
-     "place": "shunt",
-     "kind": "C",
-     "value": 2.79e-14
-    },
-    {
-     "name": "Lr8",
-     "place": "series",
-     "kind": "L",
-     "value": 4.67e-11
-    },
-    {
-     "name": "Ca89",
-     "place": "shunt",
-     "kind": "C",
-     "value": 1.17e-14
-    },
-    {
-     "name": "Cb89",
-     "place": "series",
-     "kind": "C",
-     "value": 9.5e-15
-    },
-    {
-     "name": "Cc89",
-     "place": "shunt",
-     "kind": "C",
-     "value": 3.2e-15
+     "name": "out",
+     "role": "signal",
+     "ohm": 90.0,
+     "balanced": null,
+     "node": "n18",
+     "node_minus": "0"
     }
    ],
-   "topology": null,
-   "dimensions": [],
-   "materials": [],
+   "circuit": {
+    "name": "main",
+    "completeness": "full",
+    "pins": [],
+    "elements": [
+     {
+      "name": "Ca01",
+      "kind": "C",
+      "nodes": [
+       "n1",
+       "0"
+      ],
+      "params": [
+       {
+        "name": "C",
+        "value": 3.2e-15
+       }
+      ],
+      "ref": null
+     },
+     {
+      "name": "Cb01",
+      "kind": "C",
+      "nodes": [
+       "n1",
+       "n2"
+      ],
+      "params": [
+       {
+        "name": "C",
+        "value": 9.5e-15
+       }
+      ],
+      "ref": null
+     },
+     {
+      "name": "Cc01",
+      "kind": "C",
+      "nodes": [
+       "n2",
+       "0"
+      ],
+      "params": [
+       {
+        "name": "C",
+        "value": 1.17e-14
+       }
+      ],
+      "ref": null
+     },
+     {
+      "name": "Lr1",
+      "kind": "L",
+      "nodes": [
+       "n2",
+       "n3"
+      ],
+      "params": [
+       {
+        "name": "L",
+        "value": 4.67e-11
+       }
+      ],
+      "ref": null
+     },
+     {
+      "name": "Ca12",
+      "kind": "C",
+      "nodes": [
+       "n3",
+       "0"
+      ],
+      "params": [
+       {
+        "name": "C",
+        "value": 2.79e-14
+       }
+      ],
+      "ref": null
+     },
+     {
+      "name": "Cb12",
+      "kind": "C",
+      "nodes": [
+       "n3",
+       "n4"
+      ],
+      "params": [
+       {
+        "name": "C",
+        "value": 9.5e-15
+       }
+      ],
+      "ref": null
+     },
+     {
+      "name": "Cc12",
+      "kind": "C",
+      "nodes": [
+       "n4",
+       "0"
+      ],
+      "params": [
+       {
+        "name": "C",
+        "value": 1.47e-14
+       }
+      ],
+      "ref": null
+     },
+     {
+      "name": "Lr2",
+      "kind": "L",
+      "nodes": [
+       "n4",
+       "n5"
+      ],
+      "params": [
+       {
+        "name": "L",
+        "value": 4.67e-11
+       }
+      ],
+      "ref": null
+     },
+     {
+      "name": "Ca23",
+      "kind": "C",
+      "nodes": [
+       "n5",
+       "0"
+      ],
+      "params": [
+       {
+        "name": "C",
+        "value": 1.92e-14
+       }
+      ],
+      "ref": null
+     },
+     {
+      "name": "Cb23",
+      "kind": "C",
+      "nodes": [
+       "n5",
+       "n6"
+      ],
+      "params": [
+       {
+        "name": "C",
+        "value": 4.9e-15
+       }
+      ],
+      "ref": null
+     },
+     {
+      "name": "Cc23",
+      "kind": "C",
+      "nodes": [
+       "n6",
+       "0"
+      ],
+      "params": [
+       {
+        "name": "C",
+        "value": 1.84e-14
+       }
+      ],
+      "ref": null
+     },
+     {
+      "name": "Lr3",
+      "kind": "L",
+      "nodes": [
+       "n6",
+       "n7"
+      ],
+      "params": [
+       {
+        "name": "L",
+        "value": 4.67e-11
+       }
+      ],
+      "ref": null
+     },
+     {
+      "name": "Ca34",
+      "kind": "C",
+      "nodes": [
+       "n7",
+       "0"
+      ],
+      "params": [
+       {
+        "name": "C",
+        "value": 1.89e-14
+       }
+      ],
+      "ref": null
+     },
+     {
+      "name": "Cb34",
+      "kind": "C",
+      "nodes": [
+       "n7",
+       "n8"
+      ],
+      "params": [
+       {
+        "name": "C",
+        "value": 4.5e-15
+       }
+      ],
+      "ref": null
+     },
+     {
+      "name": "Cc34",
+      "kind": "C",
+      "nodes": [
+       "n8",
+       "0"
+      ],
+      "params": [
+       {
+        "name": "C",
+        "value": 1.87e-14
+       }
+      ],
+      "ref": null
+     },
+     {
+      "name": "Lr4",
+      "kind": "L",
+      "nodes": [
+       "n8",
+       "n9"
+      ],
+      "params": [
+       {
+        "name": "L",
+        "value": 4.67e-11
+       }
+      ],
+      "ref": null
+     },
+     {
+      "name": "Ca45",
+      "kind": "C",
+      "nodes": [
+       "n9",
+       "0"
+      ],
+      "params": [
+       {
+        "name": "C",
+        "value": 1.88e-14
+       }
+      ],
+      "ref": null
+     },
+     {
+      "name": "Cb45",
+      "kind": "C",
+      "nodes": [
+       "n9",
+       "n10"
+      ],
+      "params": [
+       {
+        "name": "C",
+        "value": 4.5e-15
+       }
+      ],
+      "ref": null
+     },
+     {
+      "name": "Cc45",
+      "kind": "C",
+      "nodes": [
+       "n10",
+       "0"
+      ],
+      "params": [
+       {
+        "name": "C",
+        "value": 1.88e-14
+       }
+      ],
+      "ref": null
+     },
+     {
+      "name": "Lr5",
+      "kind": "L",
+      "nodes": [
+       "n10",
+       "n11"
+      ],
+      "params": [
+       {
+        "name": "L",
+        "value": 4.67e-11
+       }
+      ],
+      "ref": null
+     },
+     {
+      "name": "Ca56",
+      "kind": "C",
+      "nodes": [
+       "n11",
+       "0"
+      ],
+      "params": [
+       {
+        "name": "C",
+        "value": 1.87e-14
+       }
+      ],
+      "ref": null
+     },
+     {
+      "name": "Cb56",
+      "kind": "C",
+      "nodes": [
+       "n11",
+       "n12"
+      ],
+      "params": [
+       {
+        "name": "C",
+        "value": 4.5e-15
+       }
+      ],
+      "ref": null
+     },
+     {
+      "name": "Cc56",
+      "kind": "C",
+      "nodes": [
+       "n12",
+       "0"
+      ],
+      "params": [
+       {
+        "name": "C",
+        "value": 1.89e-14
+       }
+      ],
+      "ref": null
+     },
+     {
+      "name": "Lr6",
+      "kind": "L",
+      "nodes": [
+       "n12",
+       "n13"
+      ],
+      "params": [
+       {
+        "name": "L",
+        "value": 4.67e-11
+       }
+      ],
+      "ref": null
+     },
+     {
+      "name": "Ca67",
+      "kind": "C",
+      "nodes": [
+       "n13",
+       "0"
+      ],
+      "params": [
+       {
+        "name": "C",
+        "value": 1.84e-14
+       }
+      ],
+      "ref": null
+     },
+     {
+      "name": "Cb67",
+      "kind": "C",
+      "nodes": [
+       "n13",
+       "n14"
+      ],
+      "params": [
+       {
+        "name": "C",
+        "value": 4.9e-15
+       }
+      ],
+      "ref": null
+     },
+     {
+      "name": "Cc67",
+      "kind": "C",
+      "nodes": [
+       "n14",
+       "0"
+      ],
+      "params": [
+       {
+        "name": "C",
+        "value": 1.92e-14
+       }
+      ],
+      "ref": null
+     },
+     {
+      "name": "Lr7",
+      "kind": "L",
+      "nodes": [
+       "n14",
+       "n15"
+      ],
+      "params": [
+       {
+        "name": "L",
+        "value": 4.67e-11
+       }
+      ],
+      "ref": null
+     },
+     {
+      "name": "Ca78",
+      "kind": "C",
+      "nodes": [
+       "n15",
+       "0"
+      ],
+      "params": [
+       {
+        "name": "C",
+        "value": 1.47e-14
+       }
+      ],
+      "ref": null
+     },
+     {
+      "name": "Cb78",
+      "kind": "C",
+      "nodes": [
+       "n15",
+       "n16"
+      ],
+      "params": [
+       {
+        "name": "C",
+        "value": 9.5e-15
+       }
+      ],
+      "ref": null
+     },
+     {
+      "name": "Cc78",
+      "kind": "C",
+      "nodes": [
+       "n16",
+       "0"
+      ],
+      "params": [
+       {
+        "name": "C",
+        "value": 2.79e-14
+       }
+      ],
+      "ref": null
+     },
+     {
+      "name": "Lr8",
+      "kind": "L",
+      "nodes": [
+       "n16",
+       "n17"
+      ],
+      "params": [
+       {
+        "name": "L",
+        "value": 4.67e-11
+       }
+      ],
+      "ref": null
+     },
+     {
+      "name": "Ca89",
+      "kind": "C",
+      "nodes": [
+       "n17",
+       "0"
+      ],
+      "params": [
+       {
+        "name": "C",
+        "value": 1.17e-14
+       }
+      ],
+      "ref": null
+     },
+     {
+      "name": "Cb89",
+      "kind": "C",
+      "nodes": [
+       "n17",
+       "n18"
+      ],
+      "params": [
+       {
+        "name": "C",
+        "value": 9.5e-15
+       }
+      ],
+      "ref": null
+     },
+     {
+      "name": "Cc89",
+      "kind": "C",
+      "nodes": [
+       "n18",
+       "0"
+      ],
+      "params": [
+       {
+        "name": "C",
+        "value": 3.2e-15
+       }
+      ],
+      "ref": null
+     }
+    ]
+   },
+   "blocks": [],
+   "realization": {
+    "technology": "lumped LC",
+    "layout": null,
+    "materials": [],
+    "dimensions": []
+   },
+   "requirements": [],
+   "models": [
+    {
+     "name": "ideal circuit",
+     "analysis": "ac",
+     "tool": null,
+     "includes": "",
+     "limits": ""
+    }
+   ],
+   "results": [
+    {
+     "quantity": "center_frequency",
+     "value": 220000000000.0,
+     "unit": "Hz",
+     "relation": "=",
+     "f_from": null,
+     "f_to": null,
+     "ports": "",
+     "conditions": "",
+     "basis": "calculated",
+     "model": "ideal circuit",
+     "evidence": [
+      {
+       "page": 2,
+       "quote": "220 40 46.7 3.2 9.5"
+      }
+     ]
+    },
+    {
+     "quantity": "fractional_bandwidth",
+     "value": 0.1818,
+     "unit": "1",
+     "relation": "=",
+     "f_from": null,
+     "f_to": null,
+     "ports": "",
+     "conditions": "",
+     "basis": "calculated",
+     "model": "ideal circuit",
+     "evidence": [
+      {
+       "page": 2,
+       "quote": "220 40 46.7 3.2 9.5"
+      }
+     ]
+    },
+    {
+     "quantity": "return_loss",
+     "value": 13.5,
+     "unit": "dB",
+     "relation": "=",
+     "f_from": null,
+     "f_to": null,
+     "ports": "",
+     "conditions": "",
+     "basis": "calculated",
+     "model": "ideal circuit",
+     "evidence": [
+      {
+       "page": 4,
+       "quote": "corresponding to an ideal return loss of 13.5 dB"
+      }
+     ]
+    }
+   ],
+   "discrepancies": [],
    "evidence": [
     {
-     "field": "response",
      "page": 2,
-     "quote": "We have set 8th-order Chebyshev BPFs with three bands"
+     "quote": "We have set 8th-order Chebyshev BPFs with three bands",
+     "field": "response"
     },
     {
-     "field": "order",
      "page": 2,
-     "quote": "We have set 8th-order Chebyshev BPFs with three bands"
+     "quote": "We have set 8th-order Chebyshev BPFs with three bands",
+     "field": "order"
     },
     {
-     "field": "technology",
      "page": 2,
-     "quote": "IDEAL LUMPED ELEMENT VALUES FOR THE 8TH-ORDER BPFS"
+     "quote": "IDEAL LUMPED ELEMENT VALUES FOR THE 8TH-ORDER BPFS",
+     "field": "realization.technology"
     },
     {
-     "field": "f0_hz",
      "page": 2,
-     "quote": "220 40 46.7 3.2 9.5"
+     "quote": "impedances (RA, RB) were both 90 Ω",
+     "field": "ports"
     },
     {
-     "field": "fbw",
      "page": 2,
-     "quote": "220 40 46.7 3.2 9.5"
+     "quote": "220 40 46.7 3.2 9.5 11.7 27.9 9.5 14.7 19.2 4.9 18.4",
+     "field": "circuit"
     },
     {
-     "field": "return_loss_db",
-     "page": 4,
-     "quote": "corresponding to an ideal return loss of 13.5 dB"
-    },
-    {
-     "field": "source_ohm",
      "page": 2,
-     "quote": "impedances (RA, RB) were both 90 Ω"
-    },
-    {
-     "field": "load_ohm",
-     "page": 2,
-     "quote": "impedances (RA, RB) were both 90 Ω"
-    },
-    {
-     "field": "elements",
-     "page": 2,
-     "quote": "220 40 46.7 3.2 9.5 11.7 27.9 9.5 14.7 19.2 4.9 18.4"
-    },
-    {
-     "field": "elements",
-     "page": 2,
-     "quote": "Regarding the symmetry, Ca(n,n+1) = Cc(N−n,N−n+1)"
+     "quote": "Regarding the symmetry, Ca(n,n+1) = Cc(N−n,N−n+1)",
+     "field": "circuit"
     }
-   ]
+   ],
+   "response": "bandpass",
+   "order": 8
   }
  },
  {
+  "format": 2,
   "id": "arxiv:2606.29790#3",
+  "kind": "filter",
   "origin": {
    "kind": "published",
    "source": "arxiv:2606.29790",
    "parent": null,
-   "note": null
+   "note": null,
+   "filled_by": "claude-opus-5-6"
   },
+  "check": {
+   "status": "calculated",
+   "note": "lossless circuit, equal-ripple band: center 269.2 GHz (stated 270), width 39.8 GHz (stated 40), ripple up to 0.23 dB (stated 0.2)"
+  },
+  "curves": [],
   "facts": {
    "name": "270 GHz ideal lumped element BPF (equivalent circuit)",
-   "basis": "calculated",
-   "response": "bandpass",
-   "order": 8,
-   "technology": "lumped LC",
-   "f0_hz": 270000000000.0,
-   "fbw": 0.1481,
-   "insertion_loss_db": null,
-   "return_loss_db": 13.5,
-   "unloaded_q": null,
-   "source_ohm": 90.0,
-   "load_ohm": 90.0,
-   "elements": [
+   "purpose": null,
+   "ports": [
     {
-     "name": "Ca01",
-     "place": "shunt",
-     "kind": "C",
-     "value": 2e-15
+     "name": "in",
+     "role": "signal",
+     "ohm": 90.0,
+     "balanced": null,
+     "node": "n1",
+     "node_minus": "0"
     },
     {
-     "name": "Cb01",
-     "place": "series",
-     "kind": "C",
-     "value": 4.9e-15
-    },
-    {
-     "name": "Cc01",
-     "place": "shunt",
-     "kind": "C",
-     "value": 7.8e-15
-    },
-    {
-     "name": "Lr1",
-     "place": "series",
-     "kind": "L",
-     "value": 4.67e-11
-    },
-    {
-     "name": "Ca12",
-     "place": "shunt",
-     "kind": "C",
-     "value": 1.88e-14
-    },
-    {
-     "name": "Cb12",
-     "place": "series",
-     "kind": "C",
-     "value": 5e-15
-    },
-    {
-     "name": "Cc12",
-     "place": "shunt",
-     "kind": "C",
-     "value": 1.06e-14
-    },
-    {
-     "name": "Lr2",
-     "place": "series",
-     "kind": "L",
-     "value": 4.67e-11
-    },
-    {
-     "name": "Ca23",
-     "place": "shunt",
-     "kind": "C",
-     "value": 1.31e-14
-    },
-    {
-     "name": "Cb23",
-     "place": "series",
-     "kind": "C",
-     "value": 2.6e-15
-    },
-    {
-     "name": "Cc23",
-     "place": "shunt",
-     "kind": "C",
-     "value": 1.27e-14
-    },
-    {
-     "name": "Lr3",
-     "place": "series",
-     "kind": "L",
-     "value": 4.67e-11
-    },
-    {
-     "name": "Ca34",
-     "place": "shunt",
-     "kind": "C",
-     "value": 1.29e-14
-    },
-    {
-     "name": "Cb34",
-     "place": "series",
-     "kind": "C",
-     "value": 2.4e-15
-    },
-    {
-     "name": "Cc34",
-     "place": "shunt",
-     "kind": "C",
-     "value": 1.28e-14
-    },
-    {
-     "name": "Lr4",
-     "place": "series",
-     "kind": "L",
-     "value": 4.67e-11
-    },
-    {
-     "name": "Ca45",
-     "place": "shunt",
-     "kind": "C",
-     "value": 1.29e-14
-    },
-    {
-     "name": "Cb45",
-     "place": "series",
-     "kind": "C",
-     "value": 2.4e-15
-    },
-    {
-     "name": "Cc45",
-     "place": "shunt",
-     "kind": "C",
-     "value": 1.29e-14
-    },
-    {
-     "name": "Lr5",
-     "place": "series",
-     "kind": "L",
-     "value": 4.67e-11
-    },
-    {
-     "name": "Ca56",
-     "place": "shunt",
-     "kind": "C",
-     "value": 1.28e-14
-    },
-    {
-     "name": "Cb56",
-     "place": "series",
-     "kind": "C",
-     "value": 2.4e-15
-    },
-    {
-     "name": "Cc56",
-     "place": "shunt",
-     "kind": "C",
-     "value": 1.29e-14
-    },
-    {
-     "name": "Lr6",
-     "place": "series",
-     "kind": "L",
-     "value": 4.67e-11
-    },
-    {
-     "name": "Ca67",
-     "place": "shunt",
-     "kind": "C",
-     "value": 1.27e-14
-    },
-    {
-     "name": "Cb67",
-     "place": "series",
-     "kind": "C",
-     "value": 2.6e-15
-    },
-    {
-     "name": "Cc67",
-     "place": "shunt",
-     "kind": "C",
-     "value": 1.31e-14
-    },
-    {
-     "name": "Lr7",
-     "place": "series",
-     "kind": "L",
-     "value": 4.67e-11
-    },
-    {
-     "name": "Ca78",
-     "place": "shunt",
-     "kind": "C",
-     "value": 1.06e-14
-    },
-    {
-     "name": "Cb78",
-     "place": "series",
-     "kind": "C",
-     "value": 5e-15
-    },
-    {
-     "name": "Cc78",
-     "place": "shunt",
-     "kind": "C",
-     "value": 1.88e-14
-    },
-    {
-     "name": "Lr8",
-     "place": "series",
-     "kind": "L",
-     "value": 4.67e-11
-    },
-    {
-     "name": "Ca89",
-     "place": "shunt",
-     "kind": "C",
-     "value": 7.8e-15
-    },
-    {
-     "name": "Cb89",
-     "place": "series",
-     "kind": "C",
-     "value": 4.9e-15
-    },
-    {
-     "name": "Cc89",
-     "place": "shunt",
-     "kind": "C",
-     "value": 2e-15
+     "name": "out",
+     "role": "signal",
+     "ohm": 90.0,
+     "balanced": null,
+     "node": "n18",
+     "node_minus": "0"
     }
    ],
-   "topology": null,
-   "dimensions": [],
-   "materials": [],
+   "circuit": {
+    "name": "main",
+    "completeness": "full",
+    "pins": [],
+    "elements": [
+     {
+      "name": "Ca01",
+      "kind": "C",
+      "nodes": [
+       "n1",
+       "0"
+      ],
+      "params": [
+       {
+        "name": "C",
+        "value": 2e-15
+       }
+      ],
+      "ref": null
+     },
+     {
+      "name": "Cb01",
+      "kind": "C",
+      "nodes": [
+       "n1",
+       "n2"
+      ],
+      "params": [
+       {
+        "name": "C",
+        "value": 4.9e-15
+       }
+      ],
+      "ref": null
+     },
+     {
+      "name": "Cc01",
+      "kind": "C",
+      "nodes": [
+       "n2",
+       "0"
+      ],
+      "params": [
+       {
+        "name": "C",
+        "value": 7.8e-15
+       }
+      ],
+      "ref": null
+     },
+     {
+      "name": "Lr1",
+      "kind": "L",
+      "nodes": [
+       "n2",
+       "n3"
+      ],
+      "params": [
+       {
+        "name": "L",
+        "value": 4.67e-11
+       }
+      ],
+      "ref": null
+     },
+     {
+      "name": "Ca12",
+      "kind": "C",
+      "nodes": [
+       "n3",
+       "0"
+      ],
+      "params": [
+       {
+        "name": "C",
+        "value": 1.88e-14
+       }
+      ],
+      "ref": null
+     },
+     {
+      "name": "Cb12",
+      "kind": "C",
+      "nodes": [
+       "n3",
+       "n4"
+      ],
+      "params": [
+       {
+        "name": "C",
+        "value": 5e-15
+       }
+      ],
+      "ref": null
+     },
+     {
+      "name": "Cc12",
+      "kind": "C",
+      "nodes": [
+       "n4",
+       "0"
+      ],
+      "params": [
+       {
+        "name": "C",
+        "value": 1.06e-14
+       }
+      ],
+      "ref": null
+     },
+     {
+      "name": "Lr2",
+      "kind": "L",
+      "nodes": [
+       "n4",
+       "n5"
+      ],
+      "params": [
+       {
+        "name": "L",
+        "value": 4.67e-11
+       }
+      ],
+      "ref": null
+     },
+     {
+      "name": "Ca23",
+      "kind": "C",
+      "nodes": [
+       "n5",
+       "0"
+      ],
+      "params": [
+       {
+        "name": "C",
+        "value": 1.31e-14
+       }
+      ],
+      "ref": null
+     },
+     {
+      "name": "Cb23",
+      "kind": "C",
+      "nodes": [
+       "n5",
+       "n6"
+      ],
+      "params": [
+       {
+        "name": "C",
+        "value": 2.6e-15
+       }
+      ],
+      "ref": null
+     },
+     {
+      "name": "Cc23",
+      "kind": "C",
+      "nodes": [
+       "n6",
+       "0"
+      ],
+      "params": [
+       {
+        "name": "C",
+        "value": 1.27e-14
+       }
+      ],
+      "ref": null
+     },
+     {
+      "name": "Lr3",
+      "kind": "L",
+      "nodes": [
+       "n6",
+       "n7"
+      ],
+      "params": [
+       {
+        "name": "L",
+        "value": 4.67e-11
+       }
+      ],
+      "ref": null
+     },
+     {
+      "name": "Ca34",
+      "kind": "C",
+      "nodes": [
+       "n7",
+       "0"
+      ],
+      "params": [
+       {
+        "name": "C",
+        "value": 1.29e-14
+       }
+      ],
+      "ref": null
+     },
+     {
+      "name": "Cb34",
+      "kind": "C",
+      "nodes": [
+       "n7",
+       "n8"
+      ],
+      "params": [
+       {
+        "name": "C",
+        "value": 2.4e-15
+       }
+      ],
+      "ref": null
+     },
+     {
+      "name": "Cc34",
+      "kind": "C",
+      "nodes": [
+       "n8",
+       "0"
+      ],
+      "params": [
+       {
+        "name": "C",
+        "value": 1.28e-14
+       }
+      ],
+      "ref": null
+     },
+     {
+      "name": "Lr4",
+      "kind": "L",
+      "nodes": [
+       "n8",
+       "n9"
+      ],
+      "params": [
+       {
+        "name": "L",
+        "value": 4.67e-11
+       }
+      ],
+      "ref": null
+     },
+     {
+      "name": "Ca45",
+      "kind": "C",
+      "nodes": [
+       "n9",
+       "0"
+      ],
+      "params": [
+       {
+        "name": "C",
+        "value": 1.29e-14
+       }
+      ],
+      "ref": null
+     },
+     {
+      "name": "Cb45",
+      "kind": "C",
+      "nodes": [
+       "n9",
+       "n10"
+      ],
+      "params": [
+       {
+        "name": "C",
+        "value": 2.4e-15
+       }
+      ],
+      "ref": null
+     },
+     {
+      "name": "Cc45",
+      "kind": "C",
+      "nodes": [
+       "n10",
+       "0"
+      ],
+      "params": [
+       {
+        "name": "C",
+        "value": 1.29e-14
+       }
+      ],
+      "ref": null
+     },
+     {
+      "name": "Lr5",
+      "kind": "L",
+      "nodes": [
+       "n10",
+       "n11"
+      ],
+      "params": [
+       {
+        "name": "L",
+        "value": 4.67e-11
+       }
+      ],
+      "ref": null
+     },
+     {
+      "name": "Ca56",
+      "kind": "C",
+      "nodes": [
+       "n11",
+       "0"
+      ],
+      "params": [
+       {
+        "name": "C",
+        "value": 1.28e-14
+       }
+      ],
+      "ref": null
+     },
+     {
+      "name": "Cb56",
+      "kind": "C",
+      "nodes": [
+       "n11",
+       "n12"
+      ],
+      "params": [
+       {
+        "name": "C",
+        "value": 2.4e-15
+       }
+      ],
+      "ref": null
+     },
+     {
+      "name": "Cc56",
+      "kind": "C",
+      "nodes": [
+       "n12",
+       "0"
+      ],
+      "params": [
+       {
+        "name": "C",
+        "value": 1.29e-14
+       }
+      ],
+      "ref": null
+     },
+     {
+      "name": "Lr6",
+      "kind": "L",
+      "nodes": [
+       "n12",
+       "n13"
+      ],
+      "params": [
+       {
+        "name": "L",
+        "value": 4.67e-11
+       }
+      ],
+      "ref": null
+     },
+     {
+      "name": "Ca67",
+      "kind": "C",
+      "nodes": [
+       "n13",
+       "0"
+      ],
+      "params": [
+       {
+        "name": "C",
+        "value": 1.27e-14
+       }
+      ],
+      "ref": null
+     },
+     {
+      "name": "Cb67",
+      "kind": "C",
+      "nodes": [
+       "n13",
+       "n14"
+      ],
+      "params": [
+       {
+        "name": "C",
+        "value": 2.6e-15
+       }
+      ],
+      "ref": null
+     },
+     {
+      "name": "Cc67",
+      "kind": "C",
+      "nodes": [
+       "n14",
+       "0"
+      ],
+      "params": [
+       {
+        "name": "C",
+        "value": 1.31e-14
+       }
+      ],
+      "ref": null
+     },
+     {
+      "name": "Lr7",
+      "kind": "L",
+      "nodes": [
+       "n14",
+       "n15"
+      ],
+      "params": [
+       {
+        "name": "L",
+        "value": 4.67e-11
+       }
+      ],
+      "ref": null
+     },
+     {
+      "name": "Ca78",
+      "kind": "C",
+      "nodes": [
+       "n15",
+       "0"
+      ],
+      "params": [
+       {
+        "name": "C",
+        "value": 1.06e-14
+       }
+      ],
+      "ref": null
+     },
+     {
+      "name": "Cb78",
+      "kind": "C",
+      "nodes": [
+       "n15",
+       "n16"
+      ],
+      "params": [
+       {
+        "name": "C",
+        "value": 5e-15
+       }
+      ],
+      "ref": null
+     },
+     {
+      "name": "Cc78",
+      "kind": "C",
+      "nodes": [
+       "n16",
+       "0"
+      ],
+      "params": [
+       {
+        "name": "C",
+        "value": 1.88e-14
+       }
+      ],
+      "ref": null
+     },
+     {
+      "name": "Lr8",
+      "kind": "L",
+      "nodes": [
+       "n16",
+       "n17"
+      ],
+      "params": [
+       {
+        "name": "L",
+        "value": 4.67e-11
+       }
+      ],
+      "ref": null
+     },
+     {
+      "name": "Ca89",
+      "kind": "C",
+      "nodes": [
+       "n17",
+       "0"
+      ],
+      "params": [
+       {
+        "name": "C",
+        "value": 7.8e-15
+       }
+      ],
+      "ref": null
+     },
+     {
+      "name": "Cb89",
+      "kind": "C",
+      "nodes": [
+       "n17",
+       "n18"
+      ],
+      "params": [
+       {
+        "name": "C",
+        "value": 4.9e-15
+       }
+      ],
+      "ref": null
+     },
+     {
+      "name": "Cc89",
+      "kind": "C",
+      "nodes": [
+       "n18",
+       "0"
+      ],
+      "params": [
+       {
+        "name": "C",
+        "value": 2e-15
+       }
+      ],
+      "ref": null
+     }
+    ]
+   },
+   "blocks": [],
+   "realization": {
+    "technology": "lumped LC",
+    "layout": null,
+    "materials": [],
+    "dimensions": []
+   },
+   "requirements": [],
+   "models": [
+    {
+     "name": "ideal circuit",
+     "analysis": "ac",
+     "tool": null,
+     "includes": "",
+     "limits": ""
+    }
+   ],
+   "results": [
+    {
+     "quantity": "center_frequency",
+     "value": 270000000000.0,
+     "unit": "Hz",
+     "relation": "=",
+     "f_from": null,
+     "f_to": null,
+     "ports": "",
+     "conditions": "",
+     "basis": "calculated",
+     "model": "ideal circuit",
+     "evidence": [
+      {
+       "page": 2,
+       "quote": "270 40 46.7 2.0 4.9"
+      }
+     ]
+    },
+    {
+     "quantity": "fractional_bandwidth",
+     "value": 0.1481,
+     "unit": "1",
+     "relation": "=",
+     "f_from": null,
+     "f_to": null,
+     "ports": "",
+     "conditions": "",
+     "basis": "calculated",
+     "model": "ideal circuit",
+     "evidence": [
+      {
+       "page": 2,
+       "quote": "270 40 46.7 2.0 4.9"
+      }
+     ]
+    },
+    {
+     "quantity": "return_loss",
+     "value": 13.5,
+     "unit": "dB",
+     "relation": "=",
+     "f_from": null,
+     "f_to": null,
+     "ports": "",
+     "conditions": "",
+     "basis": "calculated",
+     "model": "ideal circuit",
+     "evidence": [
+      {
+       "page": 4,
+       "quote": "corresponding to an ideal return loss of 13.5 dB"
+      }
+     ]
+    }
+   ],
+   "discrepancies": [],
    "evidence": [
     {
-     "field": "response",
      "page": 2,
-     "quote": "We have set 8th-order Chebyshev BPFs with three bands"
+     "quote": "We have set 8th-order Chebyshev BPFs with three bands",
+     "field": "response"
     },
     {
-     "field": "order",
      "page": 2,
-     "quote": "We have set 8th-order Chebyshev BPFs with three bands"
+     "quote": "We have set 8th-order Chebyshev BPFs with three bands",
+     "field": "order"
     },
     {
-     "field": "technology",
      "page": 2,
-     "quote": "IDEAL LUMPED ELEMENT VALUES FOR THE 8TH-ORDER BPFS"
+     "quote": "IDEAL LUMPED ELEMENT VALUES FOR THE 8TH-ORDER BPFS",
+     "field": "realization.technology"
     },
     {
-     "field": "f0_hz",
      "page": 2,
-     "quote": "270 40 46.7 2.0 4.9"
+     "quote": "impedances (RA, RB) were both 90 Ω",
+     "field": "ports"
     },
     {
-     "field": "fbw",
      "page": 2,
-     "quote": "270 40 46.7 2.0 4.9"
+     "quote": "270 40 46.7 2.0 4.9 7.8 18.8 5.0 10.6 13.1 2.6 12.7",
+     "field": "circuit"
     },
     {
-     "field": "return_loss_db",
-     "page": 4,
-     "quote": "corresponding to an ideal return loss of 13.5 dB"
-    },
-    {
-     "field": "source_ohm",
      "page": 2,
-     "quote": "impedances (RA, RB) were both 90 Ω"
-    },
-    {
-     "field": "load_ohm",
-     "page": 2,
-     "quote": "impedances (RA, RB) were both 90 Ω"
-    },
-    {
-     "field": "elements",
-     "page": 2,
-     "quote": "270 40 46.7 2.0 4.9 7.8 18.8 5.0 10.6 13.1 2.6 12.7"
-    },
-    {
-     "field": "elements",
-     "page": 2,
-     "quote": "Regarding the symmetry, Ca(n,n+1) = Cc(N−n,N−n+1)"
+     "quote": "Regarding the symmetry, Ca(n,n+1) = Cc(N−n,N−n+1)",
+     "field": "circuit"
     }
-   ]
+   ],
+   "response": "bandpass",
+   "order": 8
   }
  },
  {
+  "format": 2,
   "id": "arxiv:2606.29790#4",
+  "kind": "filter",
   "origin": {
    "kind": "published",
    "source": "arxiv:2606.29790",
    "parent": null,
+   "note": null,
+   "filled_by": "claude-opus-5-6"
+  },
+  "check": {
+   "status": "unchecked",
    "note": null
   },
+  "curves": [],
   "facts": {
    "name": "150 GHz quasi-lumped CPW BPF",
-   "basis": "simulated",
-   "response": "bandpass",
-   "order": 8,
-   "technology": "superconducting CPW, quasi-lumped element",
-   "f0_hz": 150000000000.0,
-   "fbw": 0.3,
-   "insertion_loss_db": null,
-   "return_loss_db": 9.0,
-   "unloaded_q": null,
-   "source_ohm": 90.0,
-   "load_ohm": 90.0,
-   "elements": [],
-   "topology": null,
-   "dimensions": [],
-   "materials": [],
+   "purpose": null,
+   "ports": [
+    {
+     "name": "in",
+     "role": "signal",
+     "ohm": 90.0,
+     "balanced": null,
+     "node": null,
+     "node_minus": "0"
+    },
+    {
+     "name": "out",
+     "role": "signal",
+     "ohm": 90.0,
+     "balanced": null,
+     "node": null,
+     "node_minus": "0"
+    }
+   ],
+   "circuit": {
+    "name": "main",
+    "completeness": "none",
+    "pins": [],
+    "elements": []
+   },
+   "blocks": [],
+   "realization": {
+    "technology": "superconducting CPW, quasi-lumped element",
+    "layout": null,
+    "materials": [],
+    "dimensions": []
+   },
+   "requirements": [],
+   "models": [
+    {
+     "name": "Sonnet",
+     "analysis": "electromagnetic",
+     "tool": "Sonnet",
+     "includes": "",
+     "limits": ""
+    }
+   ],
+   "results": [
+    {
+     "quantity": "center_frequency",
+     "value": 150000000000.0,
+     "unit": "Hz",
+     "relation": "=",
+     "f_from": null,
+     "f_to": null,
+     "ports": "",
+     "conditions": "",
+     "basis": "simulated",
+     "model": "Sonnet",
+     "evidence": [
+      {
+       "page": 4,
+       "quote": "8th-order BPFs at 150, 220, and 270 GHz"
+      }
+     ]
+    },
+    {
+     "quantity": "fractional_bandwidth",
+     "value": 0.3,
+     "unit": "1",
+     "relation": "=",
+     "f_from": null,
+     "f_to": null,
+     "ports": "",
+     "conditions": "",
+     "basis": "simulated",
+     "model": "Sonnet",
+     "evidence": [
+      {
+       "page": 5,
+       "quote": "150 GHz 45 GHz 52 64.7"
+      }
+     ]
+    },
+    {
+     "quantity": "return_loss",
+     "value": 9.0,
+     "unit": "dB",
+     "relation": ">=",
+     "f_from": null,
+     "f_to": null,
+     "ports": "",
+     "conditions": "",
+     "basis": "simulated",
+     "model": "Sonnet",
+     "evidence": [
+      {
+       "page": 4,
+       "quote": "The in-band return losses are greater than 9 dB"
+      }
+     ]
+    }
+   ],
+   "discrepancies": [],
    "evidence": [
     {
-     "field": "response",
      "page": 4,
-     "quote": "8th-order BPFs at 150, 220, and 270 GHz"
+     "quote": "8th-order BPFs at 150, 220, and 270 GHz",
+     "field": "response"
     },
     {
-     "field": "order",
      "page": 4,
-     "quote": "8th-order BPFs at 150, 220, and 270 GHz"
+     "quote": "8th-order BPFs at 150, 220, and 270 GHz",
+     "field": "order"
     },
     {
-     "field": "technology",
      "page": 1,
-     "quote": "CPW-based quasi-lumped element bandpass filters (BPFs)"
+     "quote": "CPW-based quasi-lumped element bandpass filters (BPFs)",
+     "field": "realization.technology"
     },
     {
-     "field": "f0_hz",
      "page": 4,
-     "quote": "8th-order BPFs at 150, 220, and 270 GHz"
-    },
-    {
-     "field": "fbw",
-     "page": 5,
-     "quote": "150 GHz 45 GHz 52 64.7"
-    },
-    {
-     "field": "return_loss_db",
-     "page": 4,
-     "quote": "The in-band return losses are greater than 9 dB"
-    },
-    {
-     "field": "source_ohm",
-     "page": 4,
-     "quote": "a port impedance of 90 Ω"
-    },
-    {
-     "field": "load_ohm",
-     "page": 4,
-     "quote": "a port impedance of 90 Ω"
+     "quote": "a port impedance of 90 Ω",
+     "field": "ports"
     }
-   ]
+   ],
+   "response": "bandpass",
+   "order": 8
   }
  },
  {
+  "format": 2,
   "id": "arxiv:2606.29790#5",
+  "kind": "filter",
   "origin": {
    "kind": "published",
    "source": "arxiv:2606.29790",
    "parent": null,
+   "note": null,
+   "filled_by": "claude-opus-5-6"
+  },
+  "check": {
+   "status": "unchecked",
    "note": null
   },
+  "curves": [],
   "facts": {
    "name": "220 GHz quasi-lumped CPW BPF",
-   "basis": "simulated",
-   "response": "bandpass",
-   "order": 8,
-   "technology": "superconducting CPW, quasi-lumped element",
-   "f0_hz": 220000000000.0,
-   "fbw": 0.1818,
-   "insertion_loss_db": null,
-   "return_loss_db": 9.0,
-   "unloaded_q": null,
-   "source_ohm": 90.0,
-   "load_ohm": 90.0,
-   "elements": [],
-   "topology": null,
-   "dimensions": [],
-   "materials": [],
+   "purpose": null,
+   "ports": [
+    {
+     "name": "in",
+     "role": "signal",
+     "ohm": 90.0,
+     "balanced": null,
+     "node": null,
+     "node_minus": "0"
+    },
+    {
+     "name": "out",
+     "role": "signal",
+     "ohm": 90.0,
+     "balanced": null,
+     "node": null,
+     "node_minus": "0"
+    }
+   ],
+   "circuit": {
+    "name": "main",
+    "completeness": "none",
+    "pins": [],
+    "elements": []
+   },
+   "blocks": [],
+   "realization": {
+    "technology": "superconducting CPW, quasi-lumped element",
+    "layout": null,
+    "materials": [],
+    "dimensions": []
+   },
+   "requirements": [],
+   "models": [
+    {
+     "name": "Sonnet",
+     "analysis": "electromagnetic",
+     "tool": "Sonnet",
+     "includes": "",
+     "limits": ""
+    }
+   ],
+   "results": [
+    {
+     "quantity": "center_frequency",
+     "value": 220000000000.0,
+     "unit": "Hz",
+     "relation": "=",
+     "f_from": null,
+     "f_to": null,
+     "ports": "",
+     "conditions": "",
+     "basis": "simulated",
+     "model": "Sonnet",
+     "evidence": [
+      {
+       "page": 4,
+       "quote": "8th-order BPFs at 150, 220, and 270 GHz"
+      }
+     ]
+    },
+    {
+     "quantity": "fractional_bandwidth",
+     "value": 0.1818,
+     "unit": "1",
+     "relation": "=",
+     "f_from": null,
+     "f_to": null,
+     "ports": "",
+     "conditions": "",
+     "basis": "simulated",
+     "model": "Sonnet",
+     "evidence": [
+      {
+       "page": 5,
+       "quote": "220 GHz 40 GHz 28 48.8"
+      }
+     ]
+    },
+    {
+     "quantity": "return_loss",
+     "value": 9.0,
+     "unit": "dB",
+     "relation": ">=",
+     "f_from": null,
+     "f_to": null,
+     "ports": "",
+     "conditions": "",
+     "basis": "simulated",
+     "model": "Sonnet",
+     "evidence": [
+      {
+       "page": 4,
+       "quote": "The in-band return losses are greater than 9 dB"
+      }
+     ]
+    }
+   ],
+   "discrepancies": [],
    "evidence": [
     {
-     "field": "response",
      "page": 4,
-     "quote": "8th-order BPFs at 150, 220, and 270 GHz"
+     "quote": "8th-order BPFs at 150, 220, and 270 GHz",
+     "field": "response"
     },
     {
-     "field": "order",
      "page": 4,
-     "quote": "8th-order BPFs at 150, 220, and 270 GHz"
+     "quote": "8th-order BPFs at 150, 220, and 270 GHz",
+     "field": "order"
     },
     {
-     "field": "technology",
      "page": 1,
-     "quote": "CPW-based quasi-lumped element bandpass filters (BPFs)"
+     "quote": "CPW-based quasi-lumped element bandpass filters (BPFs)",
+     "field": "realization.technology"
     },
     {
-     "field": "f0_hz",
      "page": 4,
-     "quote": "8th-order BPFs at 150, 220, and 270 GHz"
-    },
-    {
-     "field": "fbw",
-     "page": 5,
-     "quote": "220 GHz 40 GHz 28 48.8"
-    },
-    {
-     "field": "return_loss_db",
-     "page": 4,
-     "quote": "The in-band return losses are greater than 9 dB"
-    },
-    {
-     "field": "source_ohm",
-     "page": 4,
-     "quote": "a port impedance of 90 Ω"
-    },
-    {
-     "field": "load_ohm",
-     "page": 4,
-     "quote": "a port impedance of 90 Ω"
+     "quote": "a port impedance of 90 Ω",
+     "field": "ports"
     }
-   ]
+   ],
+   "response": "bandpass",
+   "order": 8
   }
  },
  {
+  "format": 2,
   "id": "arxiv:2606.29790#6",
+  "kind": "filter",
   "origin": {
    "kind": "published",
    "source": "arxiv:2606.29790",
    "parent": null,
+   "note": null,
+   "filled_by": "claude-opus-5-6"
+  },
+  "check": {
+   "status": "unchecked",
    "note": null
   },
+  "curves": [],
   "facts": {
    "name": "270 GHz quasi-lumped CPW BPF",
-   "basis": "simulated",
-   "response": "bandpass",
-   "order": 8,
-   "technology": "superconducting CPW, quasi-lumped element",
-   "f0_hz": 270000000000.0,
-   "fbw": 0.1481,
-   "insertion_loss_db": null,
-   "return_loss_db": 9.0,
-   "unloaded_q": null,
-   "source_ohm": 90.0,
-   "load_ohm": 90.0,
-   "elements": [],
-   "topology": null,
-   "dimensions": [],
-   "materials": [],
+   "purpose": null,
+   "ports": [
+    {
+     "name": "in",
+     "role": "signal",
+     "ohm": 90.0,
+     "balanced": null,
+     "node": null,
+     "node_minus": "0"
+    },
+    {
+     "name": "out",
+     "role": "signal",
+     "ohm": 90.0,
+     "balanced": null,
+     "node": null,
+     "node_minus": "0"
+    }
+   ],
+   "circuit": {
+    "name": "main",
+    "completeness": "none",
+    "pins": [],
+    "elements": []
+   },
+   "blocks": [],
+   "realization": {
+    "technology": "superconducting CPW, quasi-lumped element",
+    "layout": null,
+    "materials": [],
+    "dimensions": []
+   },
+   "requirements": [],
+   "models": [
+    {
+     "name": "Sonnet",
+     "analysis": "electromagnetic",
+     "tool": "Sonnet",
+     "includes": "",
+     "limits": ""
+    }
+   ],
+   "results": [
+    {
+     "quantity": "center_frequency",
+     "value": 270000000000.0,
+     "unit": "Hz",
+     "relation": "=",
+     "f_from": null,
+     "f_to": null,
+     "ports": "",
+     "conditions": "",
+     "basis": "simulated",
+     "model": "Sonnet",
+     "evidence": [
+      {
+       "page": 4,
+       "quote": "8th-order BPFs at 150, 220, and 270 GHz"
+      }
+     ]
+    },
+    {
+     "quantity": "fractional_bandwidth",
+     "value": 0.1481,
+     "unit": "1",
+     "relation": "=",
+     "f_from": null,
+     "f_to": null,
+     "ports": "",
+     "conditions": "",
+     "basis": "simulated",
+     "model": "Sonnet",
+     "evidence": [
+      {
+       "page": 5,
+       "quote": "270 GHz 40 GHz 28 40.5"
+      }
+     ]
+    },
+    {
+     "quantity": "return_loss",
+     "value": 9.0,
+     "unit": "dB",
+     "relation": ">=",
+     "f_from": null,
+     "f_to": null,
+     "ports": "",
+     "conditions": "",
+     "basis": "simulated",
+     "model": "Sonnet",
+     "evidence": [
+      {
+       "page": 4,
+       "quote": "The in-band return losses are greater than 9 dB"
+      }
+     ]
+    }
+   ],
+   "discrepancies": [],
    "evidence": [
     {
-     "field": "response",
      "page": 4,
-     "quote": "8th-order BPFs at 150, 220, and 270 GHz"
+     "quote": "8th-order BPFs at 150, 220, and 270 GHz",
+     "field": "response"
     },
     {
-     "field": "order",
      "page": 4,
-     "quote": "8th-order BPFs at 150, 220, and 270 GHz"
+     "quote": "8th-order BPFs at 150, 220, and 270 GHz",
+     "field": "order"
     },
     {
-     "field": "technology",
      "page": 1,
-     "quote": "CPW-based quasi-lumped element bandpass filters (BPFs)"
+     "quote": "CPW-based quasi-lumped element bandpass filters (BPFs)",
+     "field": "realization.technology"
     },
     {
-     "field": "f0_hz",
      "page": 4,
-     "quote": "8th-order BPFs at 150, 220, and 270 GHz"
-    },
-    {
-     "field": "fbw",
-     "page": 5,
-     "quote": "270 GHz 40 GHz 28 40.5"
-    },
-    {
-     "field": "return_loss_db",
-     "page": 4,
-     "quote": "The in-band return losses are greater than 9 dB"
-    },
-    {
-     "field": "source_ohm",
-     "page": 4,
-     "quote": "a port impedance of 90 Ω"
-    },
-    {
-     "field": "load_ohm",
-     "page": 4,
-     "quote": "a port impedance of 90 Ω"
+     "quote": "a port impedance of 90 Ω",
+     "field": "ports"
     }
-   ]
+   ],
+   "response": "bandpass",
+   "order": 8
   }
  },
  {
+  "format": 2,
   "id": "arxiv:2606.29790#7",
+  "kind": "filter",
   "origin": {
    "kind": "published",
    "source": "arxiv:2606.29790",
    "parent": null,
+   "note": null,
+   "filled_by": "claude-opus-5-6"
+  },
+  "check": {
+   "status": "unchecked",
    "note": null
   },
+  "curves": [],
   "facts": {
    "name": "150 GHz Nb original design for the scaled model (50 ohm)",
-   "basis": "calculated",
-   "response": "bandpass",
-   "order": 8,
-   "technology": "superconducting CPW, quasi-lumped element",
-   "f0_hz": 150000000000.0,
-   "fbw": 0.2667,
-   "insertion_loss_db": null,
-   "return_loss_db": null,
-   "unloaded_q": null,
-   "source_ohm": 50.0,
-   "load_ohm": 50.0,
-   "elements": [],
-   "topology": null,
-   "dimensions": [],
-   "materials": [],
+   "purpose": null,
+   "ports": [
+    {
+     "name": "in",
+     "role": "signal",
+     "ohm": 50.0,
+     "balanced": null,
+     "node": null,
+     "node_minus": "0"
+    },
+    {
+     "name": "out",
+     "role": "signal",
+     "ohm": 50.0,
+     "balanced": null,
+     "node": null,
+     "node_minus": "0"
+    }
+   ],
+   "circuit": {
+    "name": "main",
+    "completeness": "none",
+    "pins": [],
+    "elements": []
+   },
+   "blocks": [],
+   "realization": {
+    "technology": "superconducting CPW, quasi-lumped element",
+    "layout": null,
+    "materials": [],
+    "dimensions": []
+   },
+   "requirements": [],
+   "models": [],
+   "results": [
+    {
+     "quantity": "center_frequency",
+     "value": 150000000000.0,
+     "unit": "Hz",
+     "relation": "=",
+     "f_from": null,
+     "f_to": null,
+     "ports": "",
+     "conditions": "",
+     "basis": "calculated",
+     "model": null,
+     "evidence": [
+      {
+       "page": 4,
+       "quote": "optimized for f0 = 150 GHz and BW = 40 GHz"
+      }
+     ]
+    },
+    {
+     "quantity": "fractional_bandwidth",
+     "value": 0.2667,
+     "unit": "1",
+     "relation": "=",
+     "f_from": null,
+     "f_to": null,
+     "ports": "",
+     "conditions": "",
+     "basis": "calculated",
+     "model": null,
+     "evidence": [
+      {
+       "page": 4,
+       "quote": "optimized for f0 = 150 GHz and BW = 40 GHz"
+      }
+     ]
+    }
+   ],
+   "discrepancies": [],
    "evidence": [
     {
-     "field": "response",
      "page": 4,
-     "quote": "The original filter was designed as an 8th-order Chebyshev BPF"
+     "quote": "The original filter was designed as an 8th-order Chebyshev BPF",
+     "field": "response"
     },
     {
-     "field": "order",
      "page": 4,
-     "quote": "The original filter was designed as an 8th-order Chebyshev BPF"
+     "quote": "The original filter was designed as an 8th-order Chebyshev BPF",
+     "field": "order"
     },
     {
-     "field": "technology",
      "page": 6,
-     "quote": "This CPW-based BPF design will simplify"
+     "quote": "This CPW-based BPF design will simplify",
+     "field": "realization.technology"
     },
     {
-     "field": "f0_hz",
      "page": 4,
-     "quote": "optimized for f0 = 150 GHz and BW = 40 GHz"
-    },
-    {
-     "field": "fbw",
-     "page": 4,
-     "quote": "optimized for f0 = 150 GHz and BW = 40 GHz"
-    },
-    {
-     "field": "source_ohm",
-     "page": 4,
-     "quote": "matched to 50 Ωports"
-    },
-    {
-     "field": "load_ohm",
-     "page": 4,
-     "quote": "matched to 50 Ωports"
+     "quote": "matched to 50 Ωports",
+     "field": "ports"
     }
-   ]
+   ],
+   "response": "bandpass",
+   "order": 8
   }
  },
  {
+  "format": 2,
   "id": "arxiv:2606.29790#8",
+  "kind": "filter",
   "origin": {
    "kind": "published",
    "source": "arxiv:2606.29790",
    "parent": null,
+   "note": null,
+   "filled_by": "claude-opus-5-6"
+  },
+  "check": {
+   "status": "unchecked",
    "note": null
   },
+  "curves": [],
   "facts": {
-   "name": "7.5 GHz scaled model BPF, measured",
-   "basis": "measured",
-   "response": "bandpass",
-   "order": 8,
-   "technology": "superconducting CPW, quasi-lumped element",
-   "f0_hz": 7500000000.0,
-   "fbw": 0.2533,
-   "insertion_loss_db": null,
-   "return_loss_db": null,
-   "unloaded_q": null,
-   "source_ohm": 50.0,
-   "load_ohm": 50.0,
-   "elements": [],
-   "topology": null,
-   "dimensions": [],
-   "materials": [],
+   "name": "7.5 GHz scaled model BPF",
+   "purpose": null,
+   "ports": [
+    {
+     "name": "in",
+     "role": "signal",
+     "ohm": 50.0,
+     "balanced": null,
+     "node": null,
+     "node_minus": "0"
+    },
+    {
+     "name": "out",
+     "role": "signal",
+     "ohm": 50.0,
+     "balanced": null,
+     "node": null,
+     "node_minus": "0"
+    }
+   ],
+   "circuit": {
+    "name": "main",
+    "completeness": "none",
+    "pins": [],
+    "elements": []
+   },
+   "blocks": [],
+   "realization": {
+    "technology": "superconducting CPW, quasi-lumped element",
+    "layout": null,
+    "materials": [],
+    "dimensions": []
+   },
+   "requirements": [],
+   "models": [
+    {
+     "name": "HFSS",
+     "analysis": "electromagnetic",
+     "tool": "HFSS",
+     "includes": "",
+     "limits": ""
+    }
+   ],
+   "results": [
+    {
+     "quantity": "center_frequency",
+     "value": 7500000000.0,
+     "unit": "Hz",
+     "relation": "=",
+     "f_from": null,
+     "f_to": null,
+     "ports": "",
+     "conditions": "",
+     "basis": "measured",
+     "model": null,
+     "evidence": [
+      {
+       "page": 6,
+       "quote": "using a scaled model at 7.5 GHz"
+      }
+     ]
+    },
+    {
+     "quantity": "fractional_bandwidth",
+     "value": 0.2533,
+     "unit": "1",
+     "relation": "=",
+     "f_from": null,
+     "f_to": null,
+     "ports": "",
+     "conditions": "",
+     "basis": "measured",
+     "model": null,
+     "evidence": [
+      {
+       "page": 6,
+       "quote": "The bandpass response over 6.5–8.4 GHz"
+      }
+     ]
+    },
+    {
+     "quantity": "center_frequency",
+     "value": 7500000000.0,
+     "unit": "Hz",
+     "relation": "=",
+     "f_from": null,
+     "f_to": null,
+     "ports": "",
+     "conditions": "",
+     "basis": "simulated",
+     "model": "HFSS",
+     "evidence": [
+      {
+       "page": 4,
+       "quote": "scaled by a factor of 20 to create a 7.5 GHz BPF"
+      }
+     ]
+    }
+   ],
+   "discrepancies": [],
    "evidence": [
     {
-     "field": "response",
      "page": 6,
-     "quote": "8th-order Chebyshev BPF was experimentally demonstrated using a scaled model at 7.5 GHz"
+     "quote": "8th-order Chebyshev BPF was experimentally demonstrated using a scaled model at 7.5 GHz",
+     "field": "response"
     },
     {
-     "field": "order",
      "page": 6,
-     "quote": "8th-order Chebyshev BPF was experimentally demonstrated"
+     "quote": "8th-order Chebyshev BPF was experimentally demonstrated",
+     "field": "order"
     },
     {
-     "field": "technology",
      "page": 6,
-     "quote": "This CPW-based BPF design will simplify"
+     "quote": "This CPW-based BPF design will simplify",
+     "field": "realization.technology"
     },
     {
-     "field": "f0_hz",
-     "page": 6,
-     "quote": "using a scaled model at 7.5 GHz"
-    },
-    {
-     "field": "fbw",
-     "page": 6,
-     "quote": "The bandpass response over 6.5–8.4 GHz"
-    },
-    {
-     "field": "source_ohm",
      "page": 4,
-     "quote": "matched to 50 Ωports"
+     "quote": "matched to 50 Ωports",
+     "field": "ports"
     },
     {
-     "field": "load_ohm",
      "page": 4,
-     "quote": "matched to 50 Ωports"
+     "quote": "scaled by a factor of 20 to create a 7.5 GHz BPF",
+     "field": "response"
+    },
+    {
+     "page": 4,
+     "quote": "The original filter was designed as an 8th-order Chebyshev BPF",
+     "field": "order"
     }
-   ]
-  }
- },
- {
-  "id": "arxiv:2606.29790#9",
-  "origin": {
-   "kind": "published",
-   "source": "arxiv:2606.29790",
-   "parent": null,
-   "note": null
-  },
-  "facts": {
-   "name": "7.5 GHz scaled model BPF, simulated (HFSS)",
-   "basis": "simulated",
+   ],
    "response": "bandpass",
-   "order": 8,
-   "technology": "superconducting CPW, quasi-lumped element",
-   "f0_hz": 7500000000.0,
-   "fbw": null,
-   "insertion_loss_db": null,
-   "return_loss_db": null,
-   "unloaded_q": null,
-   "source_ohm": 50.0,
-   "load_ohm": 50.0,
-   "elements": [],
-   "topology": null,
-   "dimensions": [],
-   "materials": [],
-   "evidence": [
-    {
-     "field": "response",
-     "page": 4,
-     "quote": "scaled by a factor of 20 to create a 7.5 GHz BPF"
-    },
-    {
-     "field": "order",
-     "page": 4,
-     "quote": "The original filter was designed as an 8th-order Chebyshev BPF"
-    },
-    {
-     "field": "technology",
-     "page": 6,
-     "quote": "This CPW-based BPF design will simplify"
-    },
-    {
-     "field": "f0_hz",
-     "page": 4,
-     "quote": "scaled by a factor of 20 to create a 7.5 GHz BPF"
-    },
-    {
-     "field": "source_ohm",
-     "page": 4,
-     "quote": "matched to 50 Ωports"
-    },
-    {
-     "field": "load_ohm",
-     "page": 4,
-     "quote": "matched to 50 Ωports"
-    }
-   ]
+   "order": 8
   }
  }
 ]

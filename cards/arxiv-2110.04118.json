@@ -1,996 +1,1323 @@
 [
  {
+  "format": 2,
   "id": "arxiv:2110.04118#1",
+  "kind": "filter",
   "origin": {
    "kind": "published",
    "source": "arxiv:2110.04118",
    "parent": null,
+   "note": null,
+   "filled_by": "claude-opus-5-6"
+  },
+  "check": {
+   "status": "unchecked",
    "note": null
   },
+  "curves": [],
   "facts": {
-   "name": "PCL bandpass filter, FR4, ADS simulation",
-   "basis": "simulated",
-   "response": "bandpass",
-   "order": 4,
-   "technology": "microstrip",
-   "f0_hz": 2580000000.0,
-   "fbw": 0.05038,
-   "insertion_loss_db": 1.8,
-   "return_loss_db": 30.0,
-   "unloaded_q": null,
-   "source_ohm": null,
-   "load_ohm": null,
-   "elements": [],
-   "topology": "parallel-coupled line (edge-coupled)",
-   "dimensions": [
+   "name": "Parallel-coupled line bandpass filter, FR4",
+   "purpose": null,
+   "ports": [
     {
-     "symbol": "W0",
-     "kind": "line_width",
-     "where": "coupled section n=0",
-     "value": 0.002352,
-     "page": 6
+     "name": "in",
+     "role": "signal",
+     "ohm": null,
+     "balanced": null,
+     "node": null,
+     "node_minus": "0"
     },
     {
-     "symbol": "L0",
-     "kind": "line_length",
-     "where": "coupled section n=0",
-     "value": 0.016528,
-     "page": 6
-    },
-    {
-     "symbol": "S0",
-     "kind": "gap",
-     "where": "coupled section n=0",
-     "value": 0.00047708,
-     "page": 6
-    },
-    {
-     "symbol": "W1",
-     "kind": "line_width",
-     "where": "coupled section n=1",
-     "value": 0.003305,
-     "page": 6
-    },
-    {
-     "symbol": "L1",
-     "kind": "line_length",
-     "where": "coupled section n=1",
-     "value": 0.016073,
-     "page": 6
-    },
-    {
-     "symbol": "S1",
-     "kind": "gap",
-     "where": "coupled section n=1",
-     "value": 0.002738,
-     "page": 6
-    },
-    {
-     "symbol": "W2",
-     "kind": "line_width",
-     "where": "coupled section n=2",
-     "value": 0.003331,
-     "page": 6
-    },
-    {
-     "symbol": "L2",
-     "kind": "line_length",
-     "where": "coupled section n=2",
-     "value": 0.0160557,
-     "page": 6
-    },
-    {
-     "symbol": "S2",
-     "kind": "gap",
-     "where": "coupled section n=2",
-     "value": 0.00454,
-     "page": 6
-    },
-    {
-     "symbol": "W3",
-     "kind": "line_width",
-     "where": "coupled section n=3",
-     "value": 0.003305,
-     "page": 6
-    },
-    {
-     "symbol": "L3",
-     "kind": "line_length",
-     "where": "coupled section n=3",
-     "value": 0.016073,
-     "page": 6
-    },
-    {
-     "symbol": "S3",
-     "kind": "gap",
-     "where": "coupled section n=3",
-     "value": 0.002738,
-     "page": 6
-    },
-    {
-     "symbol": "W4",
-     "kind": "line_width",
-     "where": "coupled section n=4",
-     "value": 0.002352,
-     "page": 6
-    },
-    {
-     "symbol": "L4",
-     "kind": "line_length",
-     "where": "coupled section n=4",
-     "value": 0.016528,
-     "page": 6
-    },
-    {
-     "symbol": "S4",
-     "kind": "gap",
-     "where": "coupled section n=4",
-     "value": 0.00047708,
-     "page": 6
-    },
-    {
-     "symbol": "substrate thickness",
-     "kind": "substrate_height",
-     "where": "FR4 substrate",
-     "value": 0.0016,
-     "page": 1
+     "name": "out",
+     "role": "signal",
+     "ohm": null,
+     "balanced": null,
+     "node": null,
+     "node_minus": "0"
     }
    ],
-   "materials": [
+   "circuit": {
+    "name": "main",
+    "completeness": "none",
+    "pins": [],
+    "elements": []
+   },
+   "blocks": [],
+   "realization": {
+    "technology": "microstrip",
+    "layout": "parallel-coupled line (edge-coupled)",
+    "materials": [
+     {
+      "role": "substrate",
+      "name": "FR4",
+      "er": 4.3,
+      "tan_d": null
+     }
+    ],
+    "dimensions": [
+     {
+      "symbol": "W0",
+      "kind": "line_width",
+      "where": "coupled section n=0",
+      "value": 0.002352,
+      "page": 6
+     },
+     {
+      "symbol": "L0",
+      "kind": "line_length",
+      "where": "coupled section n=0",
+      "value": 0.016528,
+      "page": 6
+     },
+     {
+      "symbol": "S0",
+      "kind": "gap",
+      "where": "coupled section n=0",
+      "value": 0.00047708,
+      "page": 6
+     },
+     {
+      "symbol": "W1",
+      "kind": "line_width",
+      "where": "coupled section n=1",
+      "value": 0.003305,
+      "page": 6
+     },
+     {
+      "symbol": "L1",
+      "kind": "line_length",
+      "where": "coupled section n=1",
+      "value": 0.016073,
+      "page": 6
+     },
+     {
+      "symbol": "S1",
+      "kind": "gap",
+      "where": "coupled section n=1",
+      "value": 0.002738,
+      "page": 6
+     },
+     {
+      "symbol": "W2",
+      "kind": "line_width",
+      "where": "coupled section n=2",
+      "value": 0.003331,
+      "page": 6
+     },
+     {
+      "symbol": "L2",
+      "kind": "line_length",
+      "where": "coupled section n=2",
+      "value": 0.0160557,
+      "page": 6
+     },
+     {
+      "symbol": "S2",
+      "kind": "gap",
+      "where": "coupled section n=2",
+      "value": 0.00454,
+      "page": 6
+     },
+     {
+      "symbol": "W3",
+      "kind": "line_width",
+      "where": "coupled section n=3",
+      "value": 0.003305,
+      "page": 6
+     },
+     {
+      "symbol": "L3",
+      "kind": "line_length",
+      "where": "coupled section n=3",
+      "value": 0.016073,
+      "page": 6
+     },
+     {
+      "symbol": "S3",
+      "kind": "gap",
+      "where": "coupled section n=3",
+      "value": 0.002738,
+      "page": 6
+     },
+     {
+      "symbol": "W4",
+      "kind": "line_width",
+      "where": "coupled section n=4",
+      "value": 0.002352,
+      "page": 6
+     },
+     {
+      "symbol": "L4",
+      "kind": "line_length",
+      "where": "coupled section n=4",
+      "value": 0.016528,
+      "page": 6
+     },
+     {
+      "symbol": "S4",
+      "kind": "gap",
+      "where": "coupled section n=4",
+      "value": 0.00047708,
+      "page": 6
+     },
+     {
+      "symbol": "substrate thickness",
+      "kind": "substrate_height",
+      "where": "FR4 substrate",
+      "value": 0.0016,
+      "page": 1
+     },
+     {
+      "symbol": "overall length",
+      "kind": "overall_size",
+      "where": "whole filter",
+      "value": 0.073765,
+      "page": 7
+     },
+     {
+      "symbol": "overall width",
+      "kind": "overall_size",
+      "where": "whole filter",
+      "value": 0.027506,
+      "page": 7
+     }
+    ]
+   },
+   "requirements": [],
+   "models": [
     {
-     "role": "substrate",
-     "name": "FR4",
-     "er": 4.3,
-     "tan_d": null
+     "name": "ADS",
+     "analysis": "ac",
+     "tool": "ADS",
+     "includes": "",
+     "limits": ""
+    },
+    {
+     "name": "CST",
+     "analysis": "electromagnetic",
+     "tool": "CST",
+     "includes": "",
+     "limits": ""
+    }
+   ],
+   "results": [
+    {
+     "quantity": "center_frequency",
+     "value": 2580000000.0,
+     "unit": "Hz",
+     "relation": "=",
+     "f_from": null,
+     "f_to": null,
+     "ports": "",
+     "conditions": "",
+     "basis": "simulated",
+     "model": "ADS",
+     "evidence": [
+      {
+       "page": 3,
+       "quote": "f0= 2.58 (GHz)"
+      }
+     ]
+    },
+    {
+     "quantity": "fractional_bandwidth",
+     "value": 0.05038,
+     "unit": "1",
+     "relation": "=",
+     "f_from": null,
+     "f_to": null,
+     "ports": "",
+     "conditions": "",
+     "basis": "simulated",
+     "model": "ADS",
+     "evidence": [
+      {
+       "page": 3,
+       "quote": "fractional bandwidth (FBW) = 0.05038"
+      }
+     ]
+    },
+    {
+     "quantity": "insertion_loss",
+     "value": 1.8,
+     "unit": "dB",
+     "relation": "=",
+     "f_from": null,
+     "f_to": null,
+     "ports": "",
+     "conditions": "",
+     "basis": "simulated",
+     "model": "ADS",
+     "evidence": [
+      {
+       "page": 9,
+       "quote": "(S21) is less than -1.8 dB for the entire design frequency"
+      }
+     ]
+    },
+    {
+     "quantity": "return_loss",
+     "value": 30.0,
+     "unit": "dB",
+     "relation": "=",
+     "f_from": null,
+     "f_to": null,
+     "ports": "",
+     "conditions": "",
+     "basis": "simulated",
+     "model": "ADS",
+     "evidence": [
+      {
+       "page": 9,
+       "quote": "(S11) is more than -30 dB"
+      }
+     ]
+    },
+    {
+     "quantity": "center_frequency",
+     "value": 2634700000.0,
+     "unit": "Hz",
+     "relation": "=",
+     "f_from": null,
+     "f_to": null,
+     "ports": "",
+     "conditions": "",
+     "basis": "simulated",
+     "model": "CST",
+     "evidence": [
+      {
+       "page": 13,
+       "quote": "2.5297"
+      },
+      {
+       "page": 13,
+       "quote": "2.7397"
+      }
+     ]
+    },
+    {
+     "quantity": "fractional_bandwidth",
+     "value": 0.0797,
+     "unit": "1",
+     "relation": "=",
+     "f_from": null,
+     "f_to": null,
+     "ports": "",
+     "conditions": "",
+     "basis": "simulated",
+     "model": "CST",
+     "evidence": [
+      {
+       "page": 10,
+       "quote": "achieved BW of the proposed PCL filter is 210 MHz"
+      }
+     ]
+    },
+    {
+     "quantity": "insertion_loss",
+     "value": 5.651,
+     "unit": "dB",
+     "relation": "=",
+     "f_from": null,
+     "f_to": null,
+     "ports": "",
+     "conditions": "",
+     "basis": "simulated",
+     "model": "CST",
+     "evidence": [
+      {
+       "page": 13,
+       "quote": "-5.651"
+      }
+     ]
+    },
+    {
+     "quantity": "return_loss",
+     "value": 30.614,
+     "unit": "dB",
+     "relation": "=",
+     "f_from": null,
+     "f_to": null,
+     "ports": "",
+     "conditions": "",
+     "basis": "simulated",
+     "model": "CST",
+     "evidence": [
+      {
+       "page": 13,
+       "quote": "-30.614"
+      }
+     ]
+    },
+    {
+     "quantity": "center_frequency",
+     "value": 2640000000.0,
+     "unit": "Hz",
+     "relation": "=",
+     "f_from": null,
+     "f_to": null,
+     "ports": "",
+     "conditions": "",
+     "basis": "measured",
+     "model": null,
+     "evidence": [
+      {
+       "page": 10,
+       "quote": "(2.64 GHz)"
+      }
+     ]
+    },
+    {
+     "quantity": "insertion_loss",
+     "value": 5.7,
+     "unit": "dB",
+     "relation": "=",
+     "f_from": null,
+     "f_to": null,
+     "ports": "",
+     "conditions": "",
+     "basis": "measured",
+     "model": null,
+     "evidence": [
+      {
+       "page": 10,
+       "quote": "(S21) is -5.7 dB as shown in Fig. 15 (b)"
+      }
+     ]
+    },
+    {
+     "quantity": "return_loss",
+     "value": 39.24,
+     "unit": "dB",
+     "relation": "=",
+     "f_from": null,
+     "f_to": null,
+     "ports": "",
+     "conditions": "",
+     "basis": "measured",
+     "model": null,
+     "evidence": [
+      {
+       "page": 10,
+       "quote": "The measured (S11) is -39.24 dB at the center frequency"
+      }
+     ]
+    }
+   ],
+   "discrepancies": [
+    {
+     "field": "realization.dimensions: substrate thickness",
+     "statements": [
+      {
+       "page": 1,
+       "quote": "of 4.3 and 1.6 mm thickness was used",
+       "value": "1.6 mm"
+      },
+      {
+       "page": 10,
+       "quote": "a physical thickness of 1.58 mm",
+       "value": "1.58 mm"
+      }
+     ],
+     "used": "1.6 mm",
+     "reason": "stated first, for the design; the other value is given for the measured sample"
     }
    ],
    "evidence": [
     {
-     "field": "basis",
      "page": 9,
-     "quote": "The proposed PCL filter has been designed and simulated using (ADS) software."
+     "quote": "The proposed PCL filter has been designed and simulated using (ADS) software.",
+     "field": "results"
     },
     {
-     "field": "response",
      "page": 5,
-     "quote": "A PCL microstrip band-pass filter is also known as an edge-coupled band-pass filter."
+     "quote": "A PCL microstrip band-pass filter is also known as an edge-coupled band-pass filter.",
+     "field": "response"
     },
     {
-     "field": "order",
      "page": 5,
-     "quote": "a fourth-order band-pass filter, which is based on the Chebyshev filter response"
+     "quote": "a fourth-order band-pass filter, which is based on the Chebyshev filter response",
+     "field": "order"
     },
     {
-     "field": "technology",
      "page": 5,
-     "quote": "A PCL microstrip band-pass filter"
+     "quote": "A PCL microstrip band-pass filter",
+     "field": "realization.technology"
     },
     {
-     "field": "f0_hz",
-     "page": 3,
-     "quote": "f0= 2.58 (GHz)"
-    },
-    {
-     "field": "fbw",
-     "page": 3,
-     "quote": "fractional bandwidth (FBW) = 0.05038"
-    },
-    {
-     "field": "insertion_loss_db",
-     "page": 9,
-     "quote": "(S21) is less than -1.8 dB for the entire design frequency"
-    },
-    {
-     "field": "return_loss_db",
-     "page": 9,
-     "quote": "(S11) is more than -30 dB"
-    },
-    {
-     "field": "topology",
      "page": 5,
-     "quote": "also known as an edge-coupled band-pass filter"
+     "quote": "also known as an edge-coupled band-pass filter",
+     "field": "realization.layout"
     },
     {
-     "field": "dimensions",
      "page": 6,
-     "quote": "Table 2: Parameters of PCL filter using FR4"
+     "quote": "Table 2: Parameters of PCL filter using FR4",
+     "field": "realization.dimensions"
     },
     {
-     "field": "dimensions",
      "page": 1,
-     "quote": "of 4.3 and 1.6 mm thickness was used"
+     "quote": "of 4.3 and 1.6 mm thickness was used",
+     "field": "realization.dimensions"
     },
     {
-     "field": "materials",
      "page": 1,
-     "quote": "The FR4 substrate with a dielectric constant"
+     "quote": "The FR4 substrate with a dielectric constant",
+     "field": "realization.materials"
+    },
+    {
+     "page": 10,
+     "quote": "the filter has been designed and simulated using commercially available (CST)",
+     "field": "results"
+    },
+    {
+     "page": 7,
+     "quote": "128.26 mm x 21.57 mm and 73.765 mm x 27.506 mm respectively",
+     "field": "realization.dimensions"
+    },
+    {
+     "page": 10,
+     "quote": "The filter's scattering parameters have been measured",
+     "field": "results"
+    },
+    {
+     "page": 7,
+     "quote": "The fabricated PCL band-pass filter.",
+     "field": "response"
+    },
+    {
+     "page": 10,
+     "quote": "a physical thickness of 1.58 mm",
+     "field": "realization.dimensions"
+    },
+    {
+     "page": 10,
+     "quote": "FR4 substrate which has a permittivity of εr = 4.3",
+     "field": "realization.materials"
     }
-   ]
-  }
- },
- {
-  "id": "arxiv:2110.04118#2",
-  "origin": {
-   "kind": "published",
-   "source": "arxiv:2110.04118",
-   "parent": null,
-   "note": null
-  },
-  "facts": {
-   "name": "PCL bandpass filter, FR4, CST simulation",
-   "basis": "simulated",
+   ],
    "response": "bandpass",
-   "order": 4,
-   "technology": "microstrip",
-   "f0_hz": 2634700000.0,
-   "fbw": 0.0797,
-   "insertion_loss_db": 5.651,
-   "return_loss_db": 30.614,
-   "unloaded_q": null,
-   "source_ohm": null,
-   "load_ohm": null,
-   "elements": [],
-   "topology": "parallel-coupled line (edge-coupled)",
-   "dimensions": [
-    {
-     "symbol": "overall length",
-     "kind": "overall_size",
-     "where": "whole filter",
-     "value": 0.073765,
-     "page": 7
-    },
-    {
-     "symbol": "overall width",
-     "kind": "overall_size",
-     "where": "whole filter",
-     "value": 0.027506,
-     "page": 7
-    },
-    {
-     "symbol": "substrate thickness",
-     "kind": "substrate_height",
-     "where": "FR4 substrate",
-     "value": 0.0016,
-     "page": 1
-    }
-   ],
-   "materials": [
-    {
-     "role": "substrate",
-     "name": "FR4",
-     "er": 4.3,
-     "tan_d": null
-    }
-   ],
-   "evidence": [
-    {
-     "field": "basis",
-     "page": 10,
-     "quote": "the filter has been designed and simulated using commercially available (CST)"
-    },
-    {
-     "field": "response",
-     "page": 5,
-     "quote": "A PCL microstrip band-pass filter is also known as an edge-coupled band-pass filter."
-    },
-    {
-     "field": "order",
-     "page": 5,
-     "quote": "a fourth-order band-pass filter, which is based on the Chebyshev filter response"
-    },
-    {
-     "field": "technology",
-     "page": 5,
-     "quote": "A PCL microstrip band-pass filter"
-    },
-    {
-     "field": "f0_hz",
-     "page": 13,
-     "quote": "2.5297"
-    },
-    {
-     "field": "f0_hz",
-     "page": 13,
-     "quote": "2.7397"
-    },
-    {
-     "field": "fbw",
-     "page": 10,
-     "quote": "achieved BW of the proposed PCL filter is 210 MHz"
-    },
-    {
-     "field": "insertion_loss_db",
-     "page": 13,
-     "quote": "-5.651"
-    },
-    {
-     "field": "return_loss_db",
-     "page": 13,
-     "quote": "-30.614"
-    },
-    {
-     "field": "topology",
-     "page": 5,
-     "quote": "also known as an edge-coupled band-pass filter"
-    },
-    {
-     "field": "dimensions",
-     "page": 7,
-     "quote": "128.26 mm x 21.57 mm and 73.765 mm x 27.506 mm respectively"
-    },
-    {
-     "field": "dimensions",
-     "page": 1,
-     "quote": "of 4.3 and 1.6 mm thickness was used"
-    },
-    {
-     "field": "materials",
-     "page": 1,
-     "quote": "The FR4 substrate with a dielectric constant"
-    }
-   ]
+   "order": 4
   }
  },
  {
-  "id": "arxiv:2110.04118#3",
-  "origin": {
-   "kind": "published",
-   "source": "arxiv:2110.04118",
-   "parent": null,
-   "note": null
-  },
-  "facts": {
-   "name": "PCL bandpass filter, FR4, measured",
-   "basis": "measured",
-   "response": "bandpass",
-   "order": 4,
-   "technology": "microstrip",
-   "f0_hz": 2640000000.0,
-   "fbw": null,
-   "insertion_loss_db": 5.7,
-   "return_loss_db": 39.24,
-   "unloaded_q": null,
-   "source_ohm": null,
-   "load_ohm": null,
-   "elements": [],
-   "topology": "parallel-coupled line (edge-coupled)",
-   "dimensions": [
-    {
-     "symbol": "overall length",
-     "kind": "overall_size",
-     "where": "whole filter",
-     "value": 0.073765,
-     "page": 7
-    },
-    {
-     "symbol": "overall width",
-     "kind": "overall_size",
-     "where": "whole filter",
-     "value": 0.027506,
-     "page": 7
-    },
-    {
-     "symbol": "substrate thickness",
-     "kind": "substrate_height",
-     "where": "FR4 substrate",
-     "value": 0.00158,
-     "page": 10
-    }
-   ],
-   "materials": [
-    {
-     "role": "substrate",
-     "name": "FR4",
-     "er": 4.3,
-     "tan_d": null
-    }
-   ],
-   "evidence": [
-    {
-     "field": "basis",
-     "page": 10,
-     "quote": "The filter's scattering parameters have been measured"
-    },
-    {
-     "field": "response",
-     "page": 7,
-     "quote": "The fabricated PCL band-pass filter."
-    },
-    {
-     "field": "order",
-     "page": 5,
-     "quote": "a fourth-order band-pass filter, which is based on the Chebyshev filter response"
-    },
-    {
-     "field": "technology",
-     "page": 5,
-     "quote": "A PCL microstrip band-pass filter"
-    },
-    {
-     "field": "f0_hz",
-     "page": 10,
-     "quote": "(2.64 GHz)"
-    },
-    {
-     "field": "insertion_loss_db",
-     "page": 10,
-     "quote": "(S21) is -5.7 dB as shown in Fig. 15 (b)"
-    },
-    {
-     "field": "return_loss_db",
-     "page": 10,
-     "quote": "The measured (S11) is -39.24 dB at the center frequency"
-    },
-    {
-     "field": "topology",
-     "page": 5,
-     "quote": "also known as an edge-coupled band-pass filter"
-    },
-    {
-     "field": "dimensions",
-     "page": 7,
-     "quote": "128.26 mm x 21.57 mm and 73.765 mm x 27.506 mm respectively"
-    },
-    {
-     "field": "dimensions",
-     "page": 10,
-     "quote": "a physical thickness of 1.58 mm"
-    },
-    {
-     "field": "materials",
-     "page": 10,
-     "quote": "FR4 substrate which has a permittivity of εr = 4.3"
-    }
-   ]
-  }
- },
- {
+  "format": 2,
   "id": "arxiv:2110.04118#4",
+  "kind": "filter",
   "origin": {
    "kind": "published",
    "source": "arxiv:2110.04118",
    "parent": null,
+   "note": null,
+   "filled_by": "claude-opus-5-6"
+  },
+  "check": {
+   "status": "unchecked",
    "note": null
   },
+  "curves": [],
   "facts": {
-   "name": "Multilayer hairpin bandpass filter, FR4, CST simulation",
-   "basis": "simulated",
-   "response": "bandpass",
-   "order": 4,
-   "technology": "multilayer microstrip",
-   "f0_hz": 2585100000.0,
-   "fbw": 0.058449,
-   "insertion_loss_db": 2.18,
-   "return_loss_db": 22.4203,
-   "unloaded_q": null,
-   "source_ohm": null,
-   "load_ohm": null,
-   "elements": [],
-   "topology": "multilayer hairpin",
-   "dimensions": [
+   "name": "Multilayer hairpin bandpass filter, FR4",
+   "purpose": null,
+   "ports": [
     {
-     "symbol": "overall length",
-     "kind": "overall_size",
-     "where": "whole filter",
-     "value": 0.03866,
-     "page": 11
+     "name": "in",
+     "role": "signal",
+     "ohm": null,
+     "balanced": null,
+     "node": null,
+     "node_minus": "0"
     },
     {
-     "symbol": "overall width",
-     "kind": "overall_size",
-     "where": "whole filter",
-     "value": 0.03141,
-     "page": 11
-    },
-    {
-     "symbol": "substrate thickness",
-     "kind": "substrate_height",
-     "where": "FR4 substrate",
-     "value": 0.0016,
-     "page": 1
+     "name": "out",
+     "role": "signal",
+     "ohm": null,
+     "balanced": null,
+     "node": null,
+     "node_minus": "0"
     }
    ],
-   "materials": [
+   "circuit": {
+    "name": "main",
+    "completeness": "none",
+    "pins": [],
+    "elements": []
+   },
+   "blocks": [],
+   "realization": {
+    "technology": "multilayer microstrip",
+    "layout": "multilayer hairpin",
+    "materials": [
+     {
+      "role": "substrate",
+      "name": "FR4",
+      "er": 4.3,
+      "tan_d": null
+     },
+     {
+      "role": "other",
+      "name": "epoxy",
+      "er": null,
+      "tan_d": null
+     },
+     {
+      "role": "conductor",
+      "name": "copper",
+      "er": null,
+      "tan_d": null
+     }
+    ],
+    "dimensions": [
+     {
+      "symbol": "overall length",
+      "kind": "overall_size",
+      "where": "whole filter",
+      "value": 0.03866,
+      "page": 11
+     },
+     {
+      "symbol": "overall width",
+      "kind": "overall_size",
+      "where": "whole filter",
+      "value": 0.03141,
+      "page": 11
+     },
+     {
+      "symbol": "substrate thickness",
+      "kind": "substrate_height",
+      "where": "FR4 substrate",
+      "value": 0.0016,
+      "page": 1
+     }
+    ]
+   },
+   "requirements": [],
+   "models": [
     {
-     "role": "substrate",
-     "name": "FR4",
-     "er": 4.3,
-     "tan_d": null
-    },
-    {
-     "role": "other",
-     "name": "epoxy",
-     "er": null,
-     "tan_d": null
-    },
-    {
-     "role": "conductor",
-     "name": "copper",
-     "er": null,
-     "tan_d": null
+     "name": "CST",
+     "analysis": "electromagnetic",
+     "tool": "CST",
+     "includes": "",
+     "limits": ""
     }
    ],
+   "results": [
+    {
+     "quantity": "center_frequency",
+     "value": 2585100000.0,
+     "unit": "Hz",
+     "relation": "=",
+     "f_from": null,
+     "f_to": null,
+     "ports": "",
+     "conditions": "",
+     "basis": "simulated",
+     "model": "CST",
+     "evidence": [
+      {
+       "page": 13,
+       "quote": "2.5851"
+      }
+     ]
+    },
+    {
+     "quantity": "fractional_bandwidth",
+     "value": 0.058449,
+     "unit": "1",
+     "relation": "=",
+     "f_from": null,
+     "f_to": null,
+     "ports": "",
+     "conditions": "",
+     "basis": "simulated",
+     "model": "CST",
+     "evidence": [
+      {
+       "page": 13,
+       "quote": "151 (5.8449%)"
+      }
+     ]
+    },
+    {
+     "quantity": "insertion_loss",
+     "value": 2.18,
+     "unit": "dB",
+     "relation": "=",
+     "f_from": null,
+     "f_to": null,
+     "ports": "",
+     "conditions": "",
+     "basis": "simulated",
+     "model": "CST",
+     "evidence": [
+      {
+       "page": 11,
+       "quote": "a small insertion loss of -2.18 dB"
+      }
+     ]
+    },
+    {
+     "quantity": "return_loss",
+     "value": 22.4203,
+     "unit": "dB",
+     "relation": "=",
+     "f_from": null,
+     "f_to": null,
+     "ports": "",
+     "conditions": "",
+     "basis": "simulated",
+     "model": "CST",
+     "evidence": [
+      {
+       "page": 11,
+       "quote": "reflection coefficient of greater than -22.4203dB"
+      }
+     ]
+    }
+   ],
+   "discrepancies": [],
    "evidence": [
     {
-     "field": "basis",
      "page": 11,
-     "quote": "The ML filter has been designed and simulated with the aid of CST."
+     "quote": "The ML filter has been designed and simulated with the aid of CST.",
+     "field": "results"
     },
     {
-     "field": "response",
      "page": 11,
-     "quote": "simulated response for a multilayer hairpin band-pass filter using the FR4 substrate"
+     "quote": "simulated response for a multilayer hairpin band-pass filter using the FR4 substrate",
+     "field": "response"
     },
     {
-     "field": "order",
      "page": 2,
-     "quote": "developing a band-pass filter with four poles hairpin"
+     "quote": "developing a band-pass filter with four poles hairpin",
+     "field": "order"
     },
     {
-     "field": "technology",
      "page": 8,
-     "quote": "The filter design is derived simply from the design of the microstrip resonator."
+     "quote": "The filter design is derived simply from the design of the microstrip resonator.",
+     "field": "realization.technology"
     },
     {
-     "field": "f0_hz",
-     "page": 13,
-     "quote": "2.5851"
-    },
-    {
-     "field": "fbw",
-     "page": 13,
-     "quote": "151 (5.8449%)"
-    },
-    {
-     "field": "insertion_loss_db",
-     "page": 11,
-     "quote": "a small insertion loss of -2.18 dB"
-    },
-    {
-     "field": "return_loss_db",
-     "page": 11,
-     "quote": "reflection coefficient of greater than -22.4203dB"
-    },
-    {
-     "field": "topology",
      "page": 8,
-     "quote": "Construction of multilayer hairpin band-pass filter."
+     "quote": "Construction of multilayer hairpin band-pass filter.",
+     "field": "realization.layout"
     },
     {
-     "field": "dimensions",
      "page": 11,
-     "quote": "the oversize has been reduced to 38.66 mm x 31.41 mm"
+     "quote": "the oversize has been reduced to 38.66 mm x 31.41 mm",
+     "field": "realization.dimensions"
     },
     {
-     "field": "dimensions",
      "page": 1,
-     "quote": "of 4.3 and 1.6 mm thickness was used"
+     "quote": "of 4.3 and 1.6 mm thickness was used",
+     "field": "realization.dimensions"
     },
     {
-     "field": "materials",
      "page": 7,
-     "quote": "Core material FR4 and epoxy material consists primarily of layers."
+     "quote": "Core material FR4 and epoxy material consists primarily of layers.",
+     "field": "realization.materials"
     },
     {
-     "field": "materials",
      "page": 7,
-     "quote": "Copper foil is laid down as PCB layer 3"
+     "quote": "Copper foil is laid down as PCB layer 3",
+     "field": "realization.materials"
     }
-   ]
+   ],
+   "response": "bandpass",
+   "order": 4
   }
  },
  {
+  "format": 2,
   "id": "arxiv:2110.04118#5",
+  "kind": "filter",
   "origin": {
    "kind": "published",
    "source": "arxiv:2110.04118",
    "parent": null,
+   "note": null,
+   "filled_by": "claude-opus-5-6"
+  },
+  "check": {
+   "status": "unchecked",
    "note": null
   },
+  "curves": [],
   "facts": {
-   "name": "PCL bandpass filter, RO3003, ADS simulation",
-   "basis": "simulated",
-   "response": "bandpass",
-   "order": 4,
-   "technology": "microstrip",
-   "f0_hz": 2580000000.0,
-   "fbw": 0.05038,
-   "insertion_loss_db": 1.982,
-   "return_loss_db": 24.625,
-   "unloaded_q": null,
-   "source_ohm": null,
-   "load_ohm": null,
-   "elements": [],
-   "topology": "parallel-coupled line (edge-coupled)",
-   "dimensions": [
+   "name": "Parallel-coupled line bandpass filter, RO3003",
+   "purpose": null,
+   "ports": [
     {
-     "symbol": "W0",
-     "kind": "line_width",
-     "where": "coupled section n=0",
-     "value": 0.001543,
-     "page": 6
+     "name": "in",
+     "role": "signal",
+     "ohm": null,
+     "balanced": null,
+     "node": null,
+     "node_minus": "0"
     },
     {
-     "symbol": "L0",
-     "kind": "line_length",
-     "where": "coupled section n=0",
-     "value": 0.0193057,
-     "page": 6
-    },
-    {
-     "symbol": "S0",
-     "kind": "gap",
-     "where": "coupled section n=0",
-     "value": 0.00028032,
-     "page": 6
-    },
-    {
-     "symbol": "W1",
-     "kind": "line_width",
-     "where": "coupled section n=1",
-     "value": 0.001798,
-     "page": 6
-    },
-    {
-     "symbol": "L1",
-     "kind": "line_length",
-     "where": "coupled section n=1",
-     "value": 0.0187772,
-     "page": 6
-    },
-    {
-     "symbol": "S1",
-     "kind": "gap",
-     "where": "coupled section n=1",
-     "value": 0.001293,
-     "page": 6
-    },
-    {
-     "symbol": "W2",
-     "kind": "line_width",
-     "where": "coupled section n=2",
-     "value": 0.001995,
-     "page": 6
-    },
-    {
-     "symbol": "L2",
-     "kind": "line_length",
-     "where": "coupled section n=2",
-     "value": 0.0187625,
-     "page": 6
-    },
-    {
-     "symbol": "S2",
-     "kind": "gap",
-     "where": "coupled section n=2",
-     "value": 0.0020327,
-     "page": 6
-    },
-    {
-     "symbol": "W3",
-     "kind": "line_width",
-     "where": "coupled section n=3",
-     "value": 0.001798,
-     "page": 6
-    },
-    {
-     "symbol": "L3",
-     "kind": "line_length",
-     "where": "coupled section n=3",
-     "value": 0.0187772,
-     "page": 6
-    },
-    {
-     "symbol": "S3",
-     "kind": "gap",
-     "where": "coupled section n=3",
-     "value": 0.001293,
-     "page": 6
-    },
-    {
-     "symbol": "W4",
-     "kind": "line_width",
-     "where": "coupled section n=4",
-     "value": 0.001543,
-     "page": 6
-    },
-    {
-     "symbol": "L4",
-     "kind": "line_length",
-     "where": "coupled section n=4",
-     "value": 0.0193057,
-     "page": 6
-    },
-    {
-     "symbol": "S4",
-     "kind": "gap",
-     "where": "coupled section n=4",
-     "value": 0.00028032,
-     "page": 6
+     "name": "out",
+     "role": "signal",
+     "ohm": null,
+     "balanced": null,
+     "node": null,
+     "node_minus": "0"
     }
    ],
-   "materials": [
+   "circuit": {
+    "name": "main",
+    "completeness": "none",
+    "pins": [],
+    "elements": []
+   },
+   "blocks": [],
+   "realization": {
+    "technology": "microstrip",
+    "layout": "parallel-coupled line (edge-coupled)",
+    "materials": [
+     {
+      "role": "substrate",
+      "name": "Rogers RO3003",
+      "er": null,
+      "tan_d": null
+     }
+    ],
+    "dimensions": [
+     {
+      "symbol": "W0",
+      "kind": "line_width",
+      "where": "coupled section n=0",
+      "value": 0.001543,
+      "page": 6
+     },
+     {
+      "symbol": "L0",
+      "kind": "line_length",
+      "where": "coupled section n=0",
+      "value": 0.0193057,
+      "page": 6
+     },
+     {
+      "symbol": "S0",
+      "kind": "gap",
+      "where": "coupled section n=0",
+      "value": 0.00028032,
+      "page": 6
+     },
+     {
+      "symbol": "W1",
+      "kind": "line_width",
+      "where": "coupled section n=1",
+      "value": 0.001798,
+      "page": 6
+     },
+     {
+      "symbol": "L1",
+      "kind": "line_length",
+      "where": "coupled section n=1",
+      "value": 0.0187772,
+      "page": 6
+     },
+     {
+      "symbol": "S1",
+      "kind": "gap",
+      "where": "coupled section n=1",
+      "value": 0.001293,
+      "page": 6
+     },
+     {
+      "symbol": "W2",
+      "kind": "line_width",
+      "where": "coupled section n=2",
+      "value": 0.001995,
+      "page": 6
+     },
+     {
+      "symbol": "L2",
+      "kind": "line_length",
+      "where": "coupled section n=2",
+      "value": 0.0187625,
+      "page": 6
+     },
+     {
+      "symbol": "S2",
+      "kind": "gap",
+      "where": "coupled section n=2",
+      "value": 0.0020327,
+      "page": 6
+     },
+     {
+      "symbol": "W3",
+      "kind": "line_width",
+      "where": "coupled section n=3",
+      "value": 0.001798,
+      "page": 6
+     },
+     {
+      "symbol": "L3",
+      "kind": "line_length",
+      "where": "coupled section n=3",
+      "value": 0.0187772,
+      "page": 6
+     },
+     {
+      "symbol": "S3",
+      "kind": "gap",
+      "where": "coupled section n=3",
+      "value": 0.001293,
+      "page": 6
+     },
+     {
+      "symbol": "W4",
+      "kind": "line_width",
+      "where": "coupled section n=4",
+      "value": 0.001543,
+      "page": 6
+     },
+     {
+      "symbol": "L4",
+      "kind": "line_length",
+      "where": "coupled section n=4",
+      "value": 0.0193057,
+      "page": 6
+     },
+     {
+      "symbol": "S4",
+      "kind": "gap",
+      "where": "coupled section n=4",
+      "value": 0.00028032,
+      "page": 6
+     },
+     {
+      "symbol": "overall length",
+      "kind": "overall_size",
+      "where": "whole filter",
+      "value": 0.12826,
+      "page": 7
+     },
+     {
+      "symbol": "overall width",
+      "kind": "overall_size",
+      "where": "whole filter",
+      "value": 0.02157,
+      "page": 7
+     }
+    ]
+   },
+   "requirements": [],
+   "models": [
     {
-     "role": "substrate",
-     "name": "Rogers RO3003",
-     "er": null,
-     "tan_d": null
+     "name": "ADS",
+     "analysis": "ac",
+     "tool": "ADS",
+     "includes": "",
+     "limits": ""
+    },
+    {
+     "name": "CST",
+     "analysis": "electromagnetic",
+     "tool": "CST",
+     "includes": "",
+     "limits": ""
     }
    ],
+   "results": [
+    {
+     "quantity": "center_frequency",
+     "value": 2580000000.0,
+     "unit": "Hz",
+     "relation": "=",
+     "f_from": null,
+     "f_to": null,
+     "ports": "",
+     "conditions": "",
+     "basis": "simulated",
+     "model": "ADS",
+     "evidence": [
+      {
+       "page": 3,
+       "quote": "f0= 2.58 (GHz)"
+      }
+     ]
+    },
+    {
+     "quantity": "fractional_bandwidth",
+     "value": 0.05038,
+     "unit": "1",
+     "relation": "=",
+     "f_from": null,
+     "f_to": null,
+     "ports": "",
+     "conditions": "",
+     "basis": "simulated",
+     "model": "ADS",
+     "evidence": [
+      {
+       "page": 3,
+       "quote": "fractional bandwidth (FBW) = 0.05038"
+      }
+     ]
+    },
+    {
+     "quantity": "insertion_loss",
+     "value": 1.982,
+     "unit": "dB",
+     "relation": "=",
+     "f_from": null,
+     "f_to": null,
+     "ports": "",
+     "conditions": "",
+     "basis": "simulated",
+     "model": "ADS",
+     "evidence": [
+      {
+       "page": 12,
+       "quote": "S12 is -1.982dB"
+      }
+     ]
+    },
+    {
+     "quantity": "return_loss",
+     "value": 24.625,
+     "unit": "dB",
+     "relation": "=",
+     "f_from": null,
+     "f_to": null,
+     "ports": "",
+     "conditions": "",
+     "basis": "simulated",
+     "model": "ADS",
+     "evidence": [
+      {
+       "page": 12,
+       "quote": "using ADS shows that S11 is -24.625 dB"
+      }
+     ]
+    },
+    {
+     "quantity": "center_frequency",
+     "value": 2580000000.0,
+     "unit": "Hz",
+     "relation": "=",
+     "f_from": null,
+     "f_to": null,
+     "ports": "",
+     "conditions": "",
+     "basis": "simulated",
+     "model": "CST",
+     "evidence": [
+      {
+       "page": 12,
+       "quote": "approximately -18.5 dB at the 2.58 GHz"
+      }
+     ]
+    },
+    {
+     "quantity": "fractional_bandwidth",
+     "value": 0.0342,
+     "unit": "1",
+     "relation": "=",
+     "f_from": null,
+     "f_to": null,
+     "ports": "",
+     "conditions": "",
+     "basis": "simulated",
+     "model": "CST",
+     "evidence": [
+      {
+       "page": 13,
+       "quote": "2.5228"
+      },
+      {
+       "page": 13,
+       "quote": "2.6111"
+      }
+     ]
+    },
+    {
+     "quantity": "insertion_loss",
+     "value": 1.79,
+     "unit": "dB",
+     "relation": "=",
+     "f_from": null,
+     "f_to": null,
+     "ports": "",
+     "conditions": "",
+     "basis": "simulated",
+     "model": "CST",
+     "evidence": [
+      {
+       "page": 12,
+       "quote": "S21 is 1.79 dB"
+      }
+     ]
+    },
+    {
+     "quantity": "return_loss",
+     "value": 18.52,
+     "unit": "dB",
+     "relation": "=",
+     "f_from": null,
+     "f_to": null,
+     "ports": "",
+     "conditions": "",
+     "basis": "simulated",
+     "model": "CST",
+     "evidence": [
+      {
+       "page": 13,
+       "quote": "-18.52"
+      }
+     ]
+    }
+   ],
+   "discrepancies": [],
    "evidence": [
     {
-     "field": "basis",
      "page": 12,
-     "quote": "Simulated S-parameters of PCL filter using ADS (RO3003)."
+     "quote": "Simulated S-parameters of PCL filter using ADS (RO3003).",
+     "field": "results"
     },
     {
-     "field": "response",
      "page": 6,
-     "quote": "Parallel coupled line band-pass filter model (RO3003)."
+     "quote": "Parallel coupled line band-pass filter model (RO3003).",
+     "field": "response"
     },
     {
-     "field": "order",
      "page": 5,
-     "quote": "a fourth-order band-pass filter, which is based on the Chebyshev filter response"
+     "quote": "a fourth-order band-pass filter, which is based on the Chebyshev filter response",
+     "field": "order"
     },
     {
-     "field": "technology",
      "page": 5,
-     "quote": "A PCL microstrip band-pass filter"
+     "quote": "A PCL microstrip band-pass filter",
+     "field": "realization.technology"
     },
     {
-     "field": "f0_hz",
-     "page": 3,
-     "quote": "f0= 2.58 (GHz)"
-    },
-    {
-     "field": "fbw",
-     "page": 3,
-     "quote": "fractional bandwidth (FBW) = 0.05038"
-    },
-    {
-     "field": "insertion_loss_db",
-     "page": 12,
-     "quote": "S12 is -1.982dB"
-    },
-    {
-     "field": "return_loss_db",
-     "page": 12,
-     "quote": "using ADS shows that S11 is -24.625 dB"
-    },
-    {
-     "field": "topology",
      "page": 5,
-     "quote": "also known as an edge-coupled band-pass filter"
+     "quote": "also known as an edge-coupled band-pass filter",
+     "field": "realization.layout"
     },
     {
-     "field": "dimensions",
      "page": 6,
-     "quote": "Table 3: Parameters of PCL filter using (RO3003)"
+     "quote": "Table 3: Parameters of PCL filter using (RO3003)",
+     "field": "realization.dimensions"
     },
     {
-     "field": "materials",
      "page": 11,
-     "quote": "Rogers RO3003 Based Design"
-    }
-   ]
-  }
- },
- {
-  "id": "arxiv:2110.04118#6",
-  "origin": {
-   "kind": "published",
-   "source": "arxiv:2110.04118",
-   "parent": null,
-   "note": null
-  },
-  "facts": {
-   "name": "PCL bandpass filter, RO3003, CST simulation",
-   "basis": "simulated",
-   "response": "bandpass",
-   "order": 4,
-   "technology": "microstrip",
-   "f0_hz": 2580000000.0,
-   "fbw": 0.0342,
-   "insertion_loss_db": 1.79,
-   "return_loss_db": 18.52,
-   "unloaded_q": null,
-   "source_ohm": null,
-   "load_ohm": null,
-   "elements": [],
-   "topology": "parallel-coupled line (edge-coupled)",
-   "dimensions": [
-    {
-     "symbol": "overall length",
-     "kind": "overall_size",
-     "where": "whole filter",
-     "value": 0.12826,
-     "page": 7
+     "quote": "Rogers RO3003 Based Design",
+     "field": "realization.materials"
     },
     {
-     "symbol": "overall width",
-     "kind": "overall_size",
-     "where": "whole filter",
-     "value": 0.02157,
-     "page": 7
-    }
-   ],
-   "materials": [
-    {
-     "role": "substrate",
-     "name": "Rogers RO3003",
-     "er": null,
-     "tan_d": null
-    }
-   ],
-   "evidence": [
-    {
-     "field": "basis",
      "page": 12,
-     "quote": "Simulated S-parameters of PCL filter using CST(RO3003)."
+     "quote": "Simulated S-parameters of PCL filter using CST(RO3003).",
+     "field": "results"
     },
     {
-     "field": "response",
-     "page": 6,
-     "quote": "Parallel coupled line band-pass filter model (RO3003)."
-    },
-    {
-     "field": "order",
-     "page": 5,
-     "quote": "a fourth-order band-pass filter, which is based on the Chebyshev filter response"
-    },
-    {
-     "field": "technology",
-     "page": 5,
-     "quote": "A PCL microstrip band-pass filter"
-    },
-    {
-     "field": "f0_hz",
-     "page": 12,
-     "quote": "approximately -18.5 dB at the 2.58 GHz"
-    },
-    {
-     "field": "fbw",
-     "page": 13,
-     "quote": "2.5228"
-    },
-    {
-     "field": "fbw",
-     "page": 13,
-     "quote": "2.6111"
-    },
-    {
-     "field": "insertion_loss_db",
-     "page": 12,
-     "quote": "S21 is 1.79 dB"
-    },
-    {
-     "field": "return_loss_db",
-     "page": 13,
-     "quote": "-18.52"
-    },
-    {
-     "field": "topology",
-     "page": 5,
-     "quote": "also known as an edge-coupled band-pass filter"
-    },
-    {
-     "field": "dimensions",
      "page": 7,
-     "quote": "128.26 mm x 21.57 mm and 73.765 mm x 27.506 mm respectively"
-    },
-    {
-     "field": "materials",
-     "page": 11,
-     "quote": "Rogers RO3003 Based Design"
+     "quote": "128.26 mm x 21.57 mm and 73.765 mm x 27.506 mm respectively",
+     "field": "realization.dimensions"
     }
-   ]
+   ],
+   "response": "bandpass",
+   "order": 4
   }
  },
  {
+  "format": 2,
   "id": "arxiv:2110.04118#7",
+  "kind": "filter",
   "origin": {
    "kind": "published",
    "source": "arxiv:2110.04118",
    "parent": null,
+   "note": null,
+   "filled_by": "claude-opus-5-6"
+  },
+  "check": {
+   "status": "unchecked",
    "note": null
   },
+  "curves": [],
   "facts": {
-   "name": "Multilayer hairpin bandpass filter, RO3003, CST simulation",
-   "basis": "simulated",
-   "response": "bandpass",
-   "order": 4,
-   "technology": "multilayer microstrip",
-   "f0_hz": 2574400000.0,
-   "fbw": 0.0444,
-   "insertion_loss_db": 1.009,
-   "return_loss_db": 18.993,
-   "unloaded_q": null,
-   "source_ohm": null,
-   "load_ohm": null,
-   "elements": [],
-   "topology": "multilayer hairpin",
-   "dimensions": [
+   "name": "Multilayer hairpin bandpass filter, RO3003",
+   "purpose": null,
+   "ports": [
     {
-     "symbol": "overall length",
-     "kind": "overall_size",
-     "where": "whole filter",
-     "value": 0.04713,
-     "page": 8
+     "name": "in",
+     "role": "signal",
+     "ohm": null,
+     "balanced": null,
+     "node": null,
+     "node_minus": "0"
     },
     {
-     "symbol": "overall width",
-     "kind": "overall_size",
-     "where": "whole filter",
-     "value": 0.03742,
-     "page": 8
+     "name": "out",
+     "role": "signal",
+     "ohm": null,
+     "balanced": null,
+     "node": null,
+     "node_minus": "0"
     }
    ],
-   "materials": [
+   "circuit": {
+    "name": "main",
+    "completeness": "none",
+    "pins": [],
+    "elements": []
+   },
+   "blocks": [],
+   "realization": {
+    "technology": "multilayer microstrip",
+    "layout": "multilayer hairpin",
+    "materials": [
+     {
+      "role": "substrate",
+      "name": "Rogers RO3003",
+      "er": null,
+      "tan_d": null
+     }
+    ],
+    "dimensions": [
+     {
+      "symbol": "overall length",
+      "kind": "overall_size",
+      "where": "whole filter",
+      "value": 0.04713,
+      "page": 8
+     },
+     {
+      "symbol": "overall width",
+      "kind": "overall_size",
+      "where": "whole filter",
+      "value": 0.03742,
+      "page": 8
+     }
+    ]
+   },
+   "requirements": [],
+   "models": [
     {
-     "role": "substrate",
-     "name": "Rogers RO3003",
-     "er": null,
-     "tan_d": null
+     "name": "CST",
+     "analysis": "electromagnetic",
+     "tool": "CST",
+     "includes": "",
+     "limits": ""
     }
    ],
+   "results": [
+    {
+     "quantity": "center_frequency",
+     "value": 2574400000.0,
+     "unit": "Hz",
+     "relation": "=",
+     "f_from": null,
+     "f_to": null,
+     "ports": "",
+     "conditions": "",
+     "basis": "simulated",
+     "model": "CST",
+     "evidence": [
+      {
+       "page": 13,
+       "quote": "2.5744"
+      }
+     ]
+    },
+    {
+     "quantity": "fractional_bandwidth",
+     "value": 0.0444,
+     "unit": "1",
+     "relation": "=",
+     "f_from": null,
+     "f_to": null,
+     "ports": "",
+     "conditions": "",
+     "basis": "simulated",
+     "model": "CST",
+     "evidence": [
+      {
+       "page": 13,
+       "quote": "114.4 (5.148%)"
+      }
+     ]
+    },
+    {
+     "quantity": "insertion_loss",
+     "value": 1.009,
+     "unit": "dB",
+     "relation": "=",
+     "f_from": null,
+     "f_to": null,
+     "ports": "",
+     "conditions": "",
+     "basis": "simulated",
+     "model": "CST",
+     "evidence": [
+      {
+       "page": 12,
+       "quote": "S12 is -1.009dB"
+      }
+     ]
+    },
+    {
+     "quantity": "return_loss",
+     "value": 18.993,
+     "unit": "dB",
+     "relation": "=",
+     "f_from": null,
+     "f_to": null,
+     "ports": "",
+     "conditions": "",
+     "basis": "simulated",
+     "model": "CST",
+     "evidence": [
+      {
+       "page": 12,
+       "quote": "S11 is -18.993 dB"
+      }
+     ]
+    }
+   ],
+   "discrepancies": [],
    "evidence": [
     {
-     "field": "basis",
      "page": 12,
-     "quote": "Simulated S-parameters of ML filter using CST(RO3003)."
+     "quote": "Simulated S-parameters of ML filter using CST(RO3003).",
+     "field": "results"
     },
     {
-     "field": "response",
      "page": 8,
-     "quote": "Construction of multilayer hairpin band-pass filter."
+     "quote": "Construction of multilayer hairpin band-pass filter.",
+     "field": "response"
     },
     {
-     "field": "order",
      "page": 2,
-     "quote": "developing a band-pass filter with four poles hairpin"
+     "quote": "developing a band-pass filter with four poles hairpin",
+     "field": "order"
     },
     {
-     "field": "technology",
      "page": 8,
-     "quote": "The filter design is derived simply from the design of the microstrip resonator."
+     "quote": "The filter design is derived simply from the design of the microstrip resonator.",
+     "field": "realization.technology"
     },
     {
-     "field": "f0_hz",
-     "page": 13,
-     "quote": "2.5744"
-    },
-    {
-     "field": "fbw",
-     "page": 13,
-     "quote": "114.4 (5.148%)"
-    },
-    {
-     "field": "insertion_loss_db",
-     "page": 12,
-     "quote": "S12 is -1.009dB"
-    },
-    {
-     "field": "return_loss_db",
-     "page": 12,
-     "quote": "S11 is -18.993 dB"
-    },
-    {
-     "field": "topology",
      "page": 8,
-     "quote": "Construction of multilayer hairpin band-pass filter."
+     "quote": "Construction of multilayer hairpin band-pass filter.",
+     "field": "realization.layout"
     },
     {
-     "field": "dimensions",
      "page": 8,
-     "quote": "the oversize using RO3003 is 47.13 mm x 37.42 mm"
+     "quote": "the oversize using RO3003 is 47.13 mm x 37.42 mm",
+     "field": "realization.dimensions"
     },
     {
-     "field": "materials",
      "page": 11,
-     "quote": "Rogers RO3003 Based Design"
+     "quote": "Rogers RO3003 Based Design",
+     "field": "realization.materials"
     }
-   ]
+   ],
+   "response": "bandpass",
+   "order": 4
   }
  }
 ]
