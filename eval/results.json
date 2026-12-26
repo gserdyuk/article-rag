@@ -1,0 +1,181 @@
+{
+ "answers": {
+  "date": "2026-12-26",
+  "asked": 25,
+  "answered": 25,
+  "unanswerable": 5,
+  "refused": 5,
+  "statements": 63,
+  "proved": 61,
+  "without_quote": 0,
+  "cost": 2.71,
+  "correct": 22,
+  "correct_by": "Claude, not by a person",
+  "note": "This run was made before the last change of the search (synonyms in the translation)."
+ },
+ "search": {
+  "date": "2026-12-26",
+  "k": 5,
+  "variants": [
+   {
+    "language": "original",
+    "unit": "fragments",
+    "hit": 0.64,
+    "recall": 0.4433,
+    "precision": 0.192,
+    "mrr": 0.49
+   },
+   {
+    "language": "original",
+    "unit": "passages",
+    "hit": 0.72,
+    "recall": 0.5567,
+    "precision": 0.176,
+    "mrr": 0.52
+   },
+   {
+    "language": "translation",
+    "unit": "fragments",
+    "hit": 0.8,
+    "recall": 0.5793,
+    "precision": 0.264,
+    "mrr": 0.74
+   },
+   {
+    "language": "translation",
+    "unit": "passages",
+    "hit": 0.92,
+    "recall": 0.764,
+    "precision": 0.296,
+    "mrr": 0.78
+   }
+  ],
+  "questions": [
+   {
+    "id": "cpw-values",
+    "question": "What are the L and C values of an eighth-order coplanar waveguide filter? (CPW, coplanar line, coplanar transmission line)",
+    "place": null
+   },
+   {
+    "id": "cpw-triplexer",
+    "question": "What is the crosstalk between channels in a superconducting triplexer at 150, 220 and 270 GHz? (three-channel multiplexer, triplexing filter, three-band channelizer)",
+    "place": 1
+   },
+   {
+    "id": "cpw-scale",
+    "question": "By what factor was the 150 GHz filter scaled up in order to measure its scale model?",
+    "place": 1
+   },
+   {
+    "id": "hairpin-size",
+    "question": "What are the dimensions of a multilayer hairpin filter on an RO3003 substrate? (hairpin-line filter, hairpin resonator filter, hairpin bandpass filter)",
+    "place": 1
+   },
+   {
+    "id": "negative-elements",
+    "question": "How to eliminate negative element values in a reflectionless filter? (absorptive filter, non-reflective filter)",
+    "place": 2
+   },
+   {
+    "id": "em-coupling-matrix",
+    "question": "How to extract the coupling matrix from an electromagnetic (EM) simulation?",
+    "place": null
+   },
+   {
+    "id": "tunable-notch",
+    "question": "Over what range can the center frequency of a varactor-tuned bandstop filter be tuned? (notch filter, band-reject filter, band-stop filter, band-rejection filter)",
+    "place": 1
+   },
+   {
+    "id": "dgs-cmrr",
+    "question": "What is the common-mode suppression of a differential filter based on dumbbell-shaped defected ground structures? (dumbbell DGS, dumbbell-shaped DGS, dumbbell defected ground structure, balanced filter)",
+    "place": 1
+   },
+   {
+    "id": "fbar-loss",
+    "question": "What is the dominant loss mechanism in an FBAR filter at 11.7 GHz? (film bulk acoustic resonator, thin-film bulk acoustic resonator, TFBAR)",
+    "place": 3
+   },
+   {
+    "id": "fbar-thickness",
+    "question": "How thick is the ScAlN layer in the 11.7 GHz filter?",
+    "place": 3
+   },
+   {
+    "id": "baw-loss",
+    "question": "What is the minimum insertion loss of a balanced BAW filter at 19 GHz? (bulk acoustic wave filter, differential BAW filter, balanced bulk acoustic wave filter)",
+    "place": 1
+   },
+   {
+    "id": "waveguide-spurious",
+    "question": "At what frequency does the first spurious passband appear in an evanescent-mode waveguide filter with dielectric resonators? (below-cutoff waveguide filter, cutoff waveguide filter, evanescent waveguide filter)",
+    "place": 1
+   },
+   {
+    "id": "triplexer-isolation",
+    "question": "What is the isolation between channels in a microstrip triplexer for 5G? (three-channel multiplexer, three-way multiplexer, triplexing filter)",
+    "place": 1
+   },
+   {
+    "id": "dualband-values",
+    "question": "What element values does the 1.4 GHz single-band prototype have before it is turned into a dual-band filter?",
+    "place": 1
+   },
+   {
+    "id": "wimax-values",
+    "question": "What are the capacitances and inductances of a six-resonator dual-band filter for WiMAX? (dual-passband filter, two-band filter, sixth-order dual-band filter, six-pole dual-band filter)",
+    "place": 2
+   },
+   {
+    "id": "mmwave-limit",
+    "question": "Why is the stopband rejection of 60 GHz thin-film reflectionless filters no better than 13.5 dB? (absorptive filters, non-reflective filters)",
+    "place": 2
+   },
+   {
+    "id": "sheet-resistance",
+    "question": "What limited the measured stopband return loss of the reflectionless filter for superconducting qubits? (absorptive filter, non-reflective filter)",
+    "place": 3
+   },
+   {
+    "id": "cell-limit",
+    "question": "What is the peak stop-band attenuation per cascaded cell of the original reflectionless filter?",
+    "place": 1
+   },
+   {
+    "id": "siw-dataset",
+    "question": "How long did it take to prepare the training dataset for the neural network that designs SIW structures? (substrate integrated waveguide, post-wall waveguide, laminated waveguide)",
+    "place": 1
+   },
+   {
+    "id": "thick-bar",
+    "question": "What fractional bandwidth was obtained in the fabricated thick-rod filter? (round rod, cylindrical rod, thick bar, slabline)",
+    "place": 1
+   },
+   {
+    "id": "lp-to-bp",
+    "question": "How to transform a low-pass prototype filter into a bandpass filter? (lowpass prototype, LPF prototype, normalized low-pass filter)",
+    "place": 1
+   },
+   {
+    "id": "kuroda",
+    "question": "What are Kuroda's identities and why are they needed? (Kuroda identities)",
+    "place": 1
+   },
+   {
+    "id": "lumped-inverter",
+    "question": "How can an impedance inverter be built from lumped elements?",
+    "place": 1
+   },
+   {
+    "id": "interdigital",
+    "question": "How to design an interdigital filter with narrow or moderate bandwidth? (interdigital bandpass filter, interdigitated filter, interdigital-line filter)",
+    "place": 1
+   },
+   {
+    "id": "combline",
+    "question": "How are combline filters designed? (comb-line filters)",
+    "place": 1
+   }
+  ]
+ }
+}

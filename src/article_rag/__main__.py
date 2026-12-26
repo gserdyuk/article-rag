@@ -3,7 +3,7 @@ import argparse
 import sys
 from pathlib import Path
 
-from . import catalog, evalset, evaluate
+from . import catalog, evalset, evaluate, quality
 from .answer import answer_all, show
 from .embed import BgeM3
 from .faithful import check_all
@@ -53,12 +53,19 @@ def main() -> None:
     elif args.cmd == "eval":
         questions = evalset.load(Path("eval/questions.yaml"), ARTICLES)
         translate = None if args.no_translate else Translator(Path("data/translations.json"))
+        standard = translate and args.k == 5 and not args.internal  # only this is shown on the page
         if args.answers:
             retriever = PassageRetriever(store, translate or (lambda q: q), k=args.k)
             answers = answer_all(retriever, [q.q for q in questions])
-            print(evaluate.answers_report(questions, answers, check_all(store, answers)))
+            checks = check_all(store, answers)
+            print(evaluate.answers_report(questions, answers, checks))
+            if standard:
+                quality.save("answers", quality.answers_part(questions, answers, checks))
             return
-        print(evaluate.report(evaluate.run(store, questions, translate, allowed, args.k), args.k))
+        results = evaluate.run(store, questions, translate, allowed, args.k)
+        print(evaluate.report(results, args.k))
+        if standard:
+            quality.save("search", quality.search_part(results, args.k, {q.id: translate(q.q) for q in questions if q.where}))
     elif args.cmd == "answer":
         if args.internal and not args.send_internal:
             ap.error("--internal: the found texts are sent to Claude, confirm with --send-internal")

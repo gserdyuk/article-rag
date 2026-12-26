@@ -9,6 +9,7 @@ import pandas as pd
 import streamlit as st
 
 from article_rag import cards as card_files
+from article_rag import quality
 from article_rag.profiles import filter_charts as charts
 
 LIBRARY = card_files.ROOT / "data/library-bge-m3"
@@ -204,14 +205,64 @@ def filters_page() -> None:
     show_card(chosen, theme)
 
 
+def quality_page() -> None:
+    results = quality.load()
+    if not results:
+        st.info("Not measured yet: python -m article_rag eval")
+        return
+    if s := results.get("search"):
+        st.subheader("Search")
+        st.caption(f"{len(s['questions'])} questions with known right sections, the first {s['k']} places found. "
+                   f"Measured on {s['date']}. One question changes hit@{s['k']} by {1 / len(s['questions']):.2f}, "
+                   "so small differences mean nothing.")
+        used = next(v for v in s["variants"] if (v["language"], v["unit"]) == quality.USED)
+        for column, (m, (name, meaning)) in zip(st.columns(4), quality.METRICS.items()):
+            column.metric(name.format(k=s["k"]), f"{used[m]:.2f}", help=meaning.format(k=s["k"]))
+        with st.expander("What the metrics mean"):
+            for name, meaning in quality.METRICS.values():
+                st.markdown(f"**{name.format(k=s['k'])}.** {meaning.format(k=s['k'])}")
+        st.markdown("**What helps the search.** The questions are in Russian, the articles in English. The page translates "
+                    "the question and returns whole sections (coloured); the other ways are grey.")
+        table = quality.variants_table(s)
+        theme = "dark" if st.context.theme.type == "dark" else "light"
+        st.altair_chart(quality.variants_chart(table, charts.HUES[theme][0]))
+        with st.expander("Table"):
+            st.dataframe(table.pivot(index="search", columns="metric", values="value")
+                         .loc[list(quality.VARIANTS.values()), list(dict.fromkeys(table["metric"]))].round(2), width="stretch")
+        with st.expander("Every question, misses first"):
+            st.dataframe(quality.questions_table(s), hide_index=True, width="stretch")
+    if a := results.get("answers"):
+        st.subheader("Answers")
+        st.caption(plain(f"{a['asked']} questions with an answer in the sources and {a['unanswerable']} without. "
+                         f"Measured on {a['date']}.") + (" " + plain(a["note"]) if a.get("note") else ""))
+        shown = [
+            ("Fully correct", f"{a['correct']} of {a['asked']}" if "correct" in a else "not compared yet",
+             "Compared with the expected answers." + (f" Compared by {a['correct_by']}." if a.get("correct_by") else "")),
+            ("Faithfulness", f"{a['proved']} of {a['statements']}",
+             "Statements that the cited place proves. Judged by a second request to Claude, which does not see the expected answer."),
+            ("Right refusals", f"{a['refused']} of {a['unanswerable']}",
+             "Questions without an answer in the sources, where the system said so and invented nothing."),
+            ("Answered", f"{a['answered']} of {a['asked']}", "Questions with an answer in the sources that got one."),
+        ]
+        for column, (name, value, meaning) in zip(st.columns(4), shown):
+            column.metric(name, value, help=meaning)
+        with st.expander("What these numbers mean"):
+            for name, _, meaning in shown:
+                st.markdown(f"**{name}.** {plain(meaning)}")
+        st.caption(plain(f"Statements dropped because their quote is not in the text: {a['without_quote']}. "
+                         f"Cost of the run: ${a['cost']:.2f}."))
+
+
 def main() -> None:
     st.set_page_config(page_title="Filter articles", page_icon=":material/graphic_eq:", layout="centered")
     st.title("Filter articles")
-    question, filters = st.tabs(["Question", "Filters and charts"])
+    question, filters, measured = st.tabs(["Question", "Filters and charts", "Quality"])
     with question:
         question_page()
     with filters:
         filters_page()
+    with measured:
+        quality_page()
 
 
 main()

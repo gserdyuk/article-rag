@@ -115,3 +115,15 @@ def test_family(technology, name):
     facts = FilterFacts(name="x")
     facts.realization.technology = technology
     assert charts.family(facts) == name
+
+
+def test_quality_is_shown_from_the_file_and_missing_parts_do_not_break_it(app, tmp_path, monkeypatch):
+    from article_rag import quality
+    app.run()
+    assert not app.exception
+    shown = {m.label: m.value for m in app.metric}
+    assert {"hit@5", "recall@5", "precision@5", "MRR", "Faithfulness", "Right refusals"} <= shown.keys()
+    monkeypatch.setattr(quality, "load", lambda: {})
+    app.run()
+    assert not app.exception and not app.metric
+    assert any("Not measured yet" in i.value for i in app.info)
