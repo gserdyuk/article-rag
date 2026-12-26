@@ -10,6 +10,9 @@ Questions to technical articles and books, with answers that can be checked. The
 - **Figures.** Drawings, plots and photos are read too, and an answer says when a value comes from a picture.
 - **Measured quality.** The search and the answers are measured on a fixed set of questions.
 
+Slides: [presentation.pdf](docs/presentation.pdf), what it does, how it is built, how it connects to the simulators and the
+circuit cards, and screens.
+
 ![Answer with a value from the text and one from a figure](docs/answer.png)
 
 | Charts from the extracted data | Measured quality |
