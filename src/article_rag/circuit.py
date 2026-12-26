@@ -12,6 +12,8 @@ LINES = ("line", "open_stub", "short_stub", "coupled_lines", "coupled_strips")
 C0 = 299792458.0
 USUAL_OHM = 50.0  # taken when the article does not state the impedance of a port; per conductor of a balanced port
 
+TINY = 1e-10  # leak and winding resistance against the port impedance: far below any real loss
+
 
 def port_ohm(port: Port) -> float:
     return port.ohm or USUAL_OHM * (1 if port.node_minus == "0" else 2)
@@ -71,6 +73,9 @@ def s_parameters(facts: DeviceFacts, freq_hz, source: str = "in", load: str = "o
     size = len(names) + sum(2 * len(conductors) for conductors, *_ in lines.values()) + len(transformers)
     y = np.zeros((w.size, size, size), complex)
 
+    if any(e.kind == "transformer" for e in circuit.elements):  # a part behind transformers may float: tie it to the ground
+        y[:, range(len(names)), range(len(names))] += TINY / ohm_a
+
     def add(p: str, q: str, value) -> None:
         for m, n, sign in ((p, p, 1), (q, q, 1), (p, q, -1), (q, p, -1)):
             if m != "0" and n != "0":
@@ -121,6 +126,8 @@ def s_parameters(facts: DeviceFacts, freq_hz, source: str = "in", load: str = "o
                 if node != "0":
                     y[:, index[node], row] += turns
                     y[:, row, index[node]] += turns
+            # a loop of ideal windings would leave its current undefined and the matrix singular
+            y[:, row, row] -= TINY * ohm_a
             row += 1
         else:
             raise ValueError(f"{e.name}: {e.kind} cannot be calculated yet")

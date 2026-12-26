@@ -190,7 +190,9 @@ def problems(facts: DeviceFacts) -> list[str]:
             missing = set(params) - {p.name for p in e.params}
             if missing and circuit.completeness == "full":
                 out.append(f"{where}: {e.name} has no {', '.join(sorted(missing))}")
-            if e.kind not in ("transformer", "coupled_strips", "block", "other") and any(p.value <= 0 for p in e.params):
+            drawn_negative = e.kind in "LC" and e.name.startswith("-")  # an arm of an ideal inverter, e.g. -L01
+            if (e.kind not in ("transformer", "coupled_strips", "block", "other") and any(p.value <= 0 for p in e.params)
+                    and not (drawn_negative and all(p.value < 0 for p in e.params))):
                 out.append(f"{where}: {e.name} is not positive")
             if e.kind == "block":
                 if not e.ref:

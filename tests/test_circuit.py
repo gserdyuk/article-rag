@@ -146,3 +146,17 @@ def test_a_third_port_is_terminated():
     facts.ports.append(Port(name="third", node="c"))
     s11, through = s_parameters(facts, F)
     assert np.allclose(s11, -1 / 3) and np.allclose(through, 2 / 3)
+
+
+def test_loop_of_ideal_transformers_is_not_singular():
+    """Two equal transformers in parallel: how the current is shared is undefined, the response is not."""
+    twins = [part(name, "transformer", ["a", "0", "z", "0"], n=2) for name in ("T1", "T2")]
+    s11, through = s_parameters(device(*twins), np.linspace(1e6, 1e10, 2000))
+    assert np.allclose(s11, 0.6, atol=1e-6) and np.allclose(through, 0.8, atol=1e-6)
+
+
+def test_part_that_floats_behind_transformers():
+    parts = [part("T1", "transformer", ["a", "0", "p", "m"], n=1), part("L1", "L", ["p", "q"], L=5e-9),
+             part("T2", "transformer", ["q", "m", "z", "0"], n=1)]
+    direct = device(part("L1", "L", ["a", "z"], L=5e-9))
+    assert np.allclose(s_parameters(device(*parts), F), s_parameters(direct, F), atol=1e-6)
