@@ -99,7 +99,7 @@ def response(facts: FilterFacts, points: int = 801) -> tuple[pd.DataFrame, tuple
     ports = {p.name: p for p in facts.ports}
     if facts.circuit.completeness == "full" and {"in", "out"} <= ports.keys():
         try:
-            s, source = s21(facts, f), "circuit of L, C and R, lossless"
+            s, source = s21(facts, f), "circuit of the card, lossless"
         except ValueError:  # an element or a port that the calculation does not know
             return None
     elif facts.couplings and facts.order:

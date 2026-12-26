@@ -179,6 +179,9 @@ source (article, book, thesis) → file → section (tree) → element → chunk
 - Cards are kept in a separate private repository, set by `ARTICLE_RAG_CARDS` in `.env`; [cards](cards) has two examples.
 - `scripts/simulate_hplane.py` calculates waveguide filters from their cards. It needs the simulator library
   `on-simulators`, which is private too; everything else works without it.
+- `circuit.py` calculates S21 of a circuit of L, C, R, transmission lines, stubs and coupled lines. `planar.py` builds such a
+  circuit from the sizes of a microstrip or stripline filter; it needs `on-simulators` as well. Open ends and
+  the inductance of grounding vias are included, bends and steps in width are not.
 
 ## Limits
 

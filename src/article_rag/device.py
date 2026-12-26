@@ -43,14 +43,15 @@ ELEMENTS: dict[str, tuple[int | None, tuple[str, ...]]] = {
     "transformer": (4, ("n",)),  # primary +, -, secondary +, -; n = V1 / V2
     "line": (2, ("z0", "deg", "f")),  # electrical length in degrees at frequency f
     "open_stub": (1, ("z0", "deg", "f")), "short_stub": (1, ("z0", "deg", "f")),
-    "coupled_lines": (4, ("z0e", "z0o", "deg", "f")),  # line A start, end, line B start, end
+    "coupled_lines": (4, ("z0e", "z0o", "deg", "f")),  # line A start, end, line B start, end; optional deg_o
     "block": (None, ()),  # another circuit, see `ref`
     "other": (None, ()),
 }
 
 
 class Param(Block):
-    name: str = Field(description="L (henry), C (farad), R (ohm), n, z0, z0e, z0o (ohm), deg (at f), f (hertz)")
+    name: str = Field(description="L (henry), C (farad), R (ohm), n, z0, z0e, z0o (ohm), deg (at f), "
+                                  "deg_o (at f, only if the odd mode of coupled lines has another length), f (hertz)")
     value: float
 
 
@@ -178,6 +179,7 @@ def problems(facts: DeviceFacts) -> list[str]:
         where, names = circuit.name, Counter(e.name for e in circuit.elements)
         out += [f"{where}: {n} elements are called {name}" for name, n in names.items() if n > 1]
         uses = Counter(n for e in circuit.elements for n in e.nodes)
+        may_be_free = {n for e in circuit.elements if e.kind == "coupled_lines" for n in e.nodes}  # an open end
         for e in circuit.elements:
             count, params = ELEMENTS[e.kind]
             if count and len(e.nodes) != count:
@@ -185,7 +187,7 @@ def problems(facts: DeviceFacts) -> list[str]:
             missing = set(params) - {p.name for p in e.params}
             if missing and circuit.completeness == "full":
                 out.append(f"{where}: {e.name} has no {', '.join(sorted(missing))}")
-            if e.kind in ("L", "C", "R") and any(p.value <= 0 for p in e.params):
+            if e.kind not in ("transformer", "block", "other") and any(p.value <= 0 for p in e.params):
                 out.append(f"{where}: {e.name} is not positive")
             if e.kind == "block":
                 if not e.ref:
@@ -197,7 +199,7 @@ def problems(facts: DeviceFacts) -> list[str]:
         if circuit.elements:
             out += [f"{where}: node {n} is not in the circuit" for n in sorted(outside - set(uses) - {"0"})]
             out += [f"{where}: node {n} is connected to one element only"
-                    for n, k in uses.items() if k == 1 and n not in outside | {"0"}]
+                    for n, k in uses.items() if k == 1 and n not in outside | may_be_free | {"0"}]
             if not outside - {"0"}:
                 out.append(f"{where}: no port is connected")
         if circuit.completeness == "full" and not circuit.elements:
