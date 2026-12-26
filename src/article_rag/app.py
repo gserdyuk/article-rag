@@ -18,6 +18,7 @@ EXAMPLES = (
     "How many times was the 150 GHz filter enlarged to measure its prototype?",
     "What causes most of the loss in the 11.7 GHz FBAR filter?",
     "How can negative element values be removed from a reflectionless filter?",
+    "What is the measured minimum insertion loss of the evanescent waveguide filter with dielectric posts?",
 )
 STATUS = {"unchecked": "not checked", "calculated": "agrees with a calculation", "human": "checked by a person"}
 
@@ -68,7 +69,7 @@ def link(title: str, url: str | None) -> str:
 
 
 def show_answer(answer, texts: dict) -> None:
-    from article_rag.answer import numbered
+    from article_rag.answer import numbered, quoted
     if answer.outcome == "none" and answer.error:
         st.error("The request to Claude failed; this is not a refusal. " + plain(answer.error))
         return
@@ -82,7 +83,7 @@ def show_answer(answer, texts: dict) -> None:
     if sources:
         st.markdown("**Sources**")
     for n, r in enumerate(sources, start=1):
-        st.markdown(rf"\[{n}\] {link(r.title, r.link)}. {plain(r.section)}, p. {r.page}  " + "\n" + f"“{plain(r.quote)}”")
+        st.markdown(rf"\[{n}\] {link(r.title, r.link)}. {plain(r.section)}, p. {r.page}  " + "\n" + plain(quoted(r)))
         with st.expander(f"Whole section, source {n}"):
             st.text(texts[r.doc, r.section_ord])
     if answer.rejected:
@@ -166,7 +167,7 @@ def show_card(card, theme: str) -> None:
         st.dataframe(pd.DataFrame([{"quantity": charts.NAMES.get(r.quantity, r.quantity),
                                     "value": " ".join(readable(r)).strip(), "conditions": r.conditions}
                                    for r in s.results]), hide_index=True, width="stretch")
-        path = card_files.cards_dir() / s.curve if s.curve else None
+        path = card_files.shown_dir() / s.curve if s.curve else None
         if path and path.is_file():
             st.altair_chart(charts.simulation_chart(charts.touchstone(path), theme), width="stretch")
         if s.model.limits:
@@ -178,7 +179,7 @@ def show_card(card, theme: str) -> None:
 
 
 def filters_page() -> None:
-    folder = card_files.cards_dir()
+    folder = card_files.shown_dir()
     cards = [c for c in card_files.load(folder).values() if c.kind == "filter"]
     if not cards:
         st.info(f"No cards yet: {folder}")
@@ -187,6 +188,8 @@ def filters_page() -> None:
     sources = len({c.origin.source for c in cards})
     st.caption(f"Filters: {len(cards)}, articles: {sources}. This is a small part of the articles so far, "
                "so these charts do not support conclusions about technologies.")
+    if folder == card_files.ROOT / "cards":
+        st.caption("These are the example cards of the repository; ARTICLE_RAG_CARDS in .env sets another folder.")
     st.subheader("Loss and bandwidth")
     data, skipped = charts.bandwidth_and_loss(cards)
     if len(data):
@@ -251,6 +254,15 @@ def quality_page() -> None:
                 st.markdown(f"**{name}.** {plain(meaning)}")
         st.caption(plain(f"Statements dropped because their quote is not in the text: {a['without_quote']}. "
                          f"Cost of the run: ${a['cost']:.2f}."))
+
+
+    if f := results.get("figures"):
+        st.subheader("Figures")
+        st.caption(plain(f"{f['asked']} questions whose answer is only in a figure, from {f['articles']} article. "
+                         f"Measured on {f['date']}. {f['note']}"))
+        before, after = st.columns(2)
+        before.metric("Right with the text alone", f"{f['before']} of {f['asked']}")
+        after.metric("Right with the figures read", f"{f['after']} of {f['asked']}")
 
 
 def main() -> None:

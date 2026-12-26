@@ -13,6 +13,7 @@ from pathlib import Path
 import chromadb
 
 from . import catalog as cat
+from . import figures as figs
 from .ingest import file_hash, make_chunks
 from .parse import PARSER_VERSION, parse
 
@@ -155,8 +156,9 @@ class ArticleStore:
         self.db.executemany("INSERT INTO chunk_fts(rowid, body) VALUES(?, ?)",
                             ((n, unicodedata.normalize("NFKC", text)) for n, text in rows))
 
-    def sync(self, articles: Path) -> SyncReport:
-        """Bring the library in line with articles/<access>/**.pdf, touching only changed files."""
+    def sync(self, articles: Path, figures: Path | None = None) -> SyncReport:
+        """Bring the library in line with articles/<access>/**.pdf, touching only changed files.
+        `figures`: folder with what figures.py has read; new readings count as a change of their file."""
         report, catalog = SyncReport(), cat.load(articles)
         files: dict[str, list[tuple]] = {}
         for level, access in enumerate(ACCESS_LEVELS):
@@ -187,6 +189,11 @@ class ArticleStore:
         for copies in sorted(files.values(), key=lambda c: c[0][4] not in moved):
             _, version, doc, path, digest, source, access = copies[0]
             fingerprint = json.dumps([PARSER_VERSION, digest, access, asdict(source)], ensure_ascii=False)
+            seen = figs.file(figures, digest) if figures else None
+            if seen and seen.exists():
+                fingerprint += file_hash(seen)
+            else:
+                seen = None
             if known.get(doc) == fingerprint:
                 report.unchanged.append(doc)
                 continue
@@ -194,7 +201,7 @@ class ArticleStore:
             if digest in moved:
                 vectors = self._vectors(moved[digest])
                 self._drop(moved.pop(digest))
-            if not self._index(doc, path, digest, source, -version or None, access, fingerprint, vectors):
+            if not self._index(doc, path, digest, source, -version or None, access, fingerprint, vectors, seen):
                 report.empty.append(doc)
             else:
                 (report.updated if doc in known else report.added).append(doc)
@@ -212,8 +219,10 @@ class ArticleStore:
         old = self._col.get(where={"doc": doc}, include=["documents", "embeddings"])
         return dict(zip(old["documents"], old["embeddings"])) if old["ids"] else {}
 
-    def _index(self, doc, path, digest, source, version, access, fingerprint, vectors=None) -> bool:
+    def _index(self, doc, path, digest, source, version, access, fingerprint, vectors=None, seen=None) -> bool:
         sections = parse(path)
+        if seen:
+            figs.add(sections, json.loads(seen.read_text(encoding="utf-8")))
         drafts = make_chunks(sections)
         paths, stack = [], []
         for s in sections:
@@ -231,7 +240,7 @@ class ArticleStore:
         self._drop(doc)
         ids = [f"{doc}#{n}" for n in range(len(drafts))]
         if ids:
-            self._col.add(ids=ids, documents=texts, embeddings=[vectors[t] for t in texts],
+            self._col.add(ids=ids, documents=texts, embeddings=[[float(x) for x in vectors[t]] for t in texts],  # kept: arrays, new: lists
                           metadatas=[{"doc": doc, "access": access} for _ in ids])
         with self.db:
             row = asdict(source) | {"authors": json.dumps(source.authors, ensure_ascii=False)}

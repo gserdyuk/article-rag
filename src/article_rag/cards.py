@@ -3,7 +3,7 @@ Extraction costs money and cards are checked by hand, so they live apart from th
 rebuilt at any time.
 
 Cards are kept outside this repository, in the folder ARTICLE_RAG_CARDS from .env. The two files
-in cards/ only show the format, the program does not read them."""
+in cards/ are examples: the page shows them if there are no other cards."""
 import json
 import os
 import re
@@ -26,6 +26,12 @@ def cards_dir(kind: str = "filters") -> Path:
     """Where new cards of this kind of device go. Without the setting it is data/cards, which git ignores."""
     load_dotenv(ROOT / ".env")
     return (ROOT / (os.environ.get("ARTICLE_RAG_CARDS") or "data/cards") / kind).resolve()
+
+
+def shown_dir(kind: str = "filters") -> Path:
+    """Where the page reads cards: our own, or the examples of this repository after a fresh clone."""
+    own = cards_dir(kind)
+    return own if any(own.glob("*.json")) else ROOT / "cards"
 
 
 class Origin(BaseModel):

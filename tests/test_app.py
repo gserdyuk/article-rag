@@ -127,3 +127,10 @@ def test_quality_is_shown_from_the_file_and_missing_parts_do_not_break_it(app, t
     app.run()
     assert not app.exception and not app.metric
     assert any("Not measured yet" in i.value for i in app.info)
+
+
+def test_a_fresh_clone_shows_the_example_cards(app, tmp_path, monkeypatch):
+    monkeypatch.setenv("ARTICLE_RAG_CARDS", str(tmp_path / "nothing here"))
+    app.run()
+    assert not app.exception
+    assert any("Filters: 12" in c.value for c in app.caption) and any("example cards" in c.value for c in app.caption)

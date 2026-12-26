@@ -7,7 +7,7 @@ from llama_index.core.node_parser import SentenceSplitter
 
 from .parse import Section
 
-INDEXED = ("paragraph", "table", "caption")
+INDEXED = ("paragraph", "table", "caption", "figure")
 NOT_INDEXED_SECTIONS = ("references", "acknowledgment", "exercises", "index")
 
 

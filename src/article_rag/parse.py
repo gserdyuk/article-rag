@@ -36,7 +36,7 @@ KINDS = (
 
 @dataclass
 class Element:
-    type: str  # paragraph | table | caption | formula | code | contents | fragment
+    type: str  # paragraph | table | caption | formula | code | contents | fragment; figure: added by figures.py
     text: str
     page: int
     page_to: int

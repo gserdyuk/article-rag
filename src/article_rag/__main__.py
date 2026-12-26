@@ -3,7 +3,7 @@ import argparse
 import sys
 from pathlib import Path
 
-from . import catalog, evalset, evaluate, quality
+from . import catalog, evalset, evaluate, figures, quality
 from .answer import answer_all, show
 from .embed import BgeM3
 from .faithful import check_all
@@ -13,6 +13,7 @@ from .store import ACCESS_LEVELS, ArticleStore
 from .translate import Translator
 
 ARTICLES = Path("articles")
+FIGURES = Path("data/figures")
 
 
 def main() -> None:
@@ -34,6 +35,10 @@ def main() -> None:
     ev.add_argument("-k", type=int, default=5)
     ev.add_argument("--no-translate", action="store_true", help="do not send the questions to Claude")
     ev.add_argument("--answers", action="store_true", help="check the answers too; costs money")
+    fig = sub.add_parser("figures", help="read the figures of a file with Claude; costs money, then run sync")
+    fig.add_argument("doc", help="path inside articles/")
+    fig.add_argument("--send-internal", action="store_true", help="allow sending pages of an internal file")
+    fig.add_argument("--again", action="store_true", help="replace the readings that exist")
     sub.add_parser("outline", help="sections of a file").add_argument("doc")
     sub.add_parser("read", help="full text of a file").add_argument("doc")
     sub.add_parser("section", help="full text of a section").add_argument("id", type=int)
@@ -44,11 +49,20 @@ def main() -> None:
     if args.cmd == "catalog":
         print("added:", *catalog.add_missing(ARTICLES))
         return
+    if args.cmd == "figures":
+        path = ARTICLES / args.doc
+        if not args.doc.startswith("public/") and not args.send_internal:
+            ap.error("the pages are sent to Claude, confirm with --send-internal")
+        if figures.file(FIGURES, figures.file_hash(path)).exists() and not args.again:
+            ap.error("the figures of this file are already read; --again replaces them")
+        found, cost = figures.read(path)
+        print(f"{len(found)} figures, ${cost:.2f}: {figures.save(FIGURES, path, found)}")
+        return
     needs_model = args.cmd in ("sync", "ask", "answer", "eval")
     store = ArticleStore(Path("data/library-bge-m3"), BgeM3() if needs_model else None)
     allowed = ACCESS_LEVELS if args.internal else ("public",)
     if args.cmd == "sync":
-        for name, docs in vars(store.sync(ARTICLES)).items():
+        for name, docs in vars(store.sync(ARTICLES, FIGURES)).items():
             print(f"{name}: {len(docs)}", *docs, sep="\n  ")
     elif args.cmd == "eval":
         questions = evalset.load(Path("eval/questions.yaml"), ARTICLES)
