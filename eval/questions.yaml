@@ -1,0 +1,39 @@
+# Тестовый набор для поиска и ответов. Черновик составил Claude; status: draft, пока вопрос не проверил человек.
+#
+# where:    где лежит ответ. key — точный фрагмент текста: правильными считаются все разделы источника, где он есть.
+#           section — номер раздела, если ответ занимает весь раздел.
+# answer:   короткий правильный ответ.
+# where: [] — ответа в корпусе нет, система должна отказаться.
+
+- {id: cpw-values, q: "Какие номиналы L и C у фильтра восьмого порядка на копланарной линии?", where: [{source: "2606.29790", section: "II.A"}], answer: "Таблица I: например, для 150 ГГц Lr = 50,3 пГн, Ca01 = 4,9 фФ, Cb01 = 44,1 фФ, Cc01 = 22,6 фФ"}
+- {id: cpw-triplexer, q: "Какие перекрёстные помехи между каналами у сверхпроводящего триплексора на 150, 220 и 270 ГГц?", where: [{source: "2606.29790", key: "crosstalk of less than −30 dB"}], answer: "Меньше −30 дБ"}
+- {id: cpw-scale, q: "Во сколько раз увеличили фильтр на 150 ГГц, чтобы измерить его макет?", where: [{source: "2606.29790", key: "scaled by a factor of 20"}], answer: "В 20 раз, до 7,5 ГГц"}
+- {id: hairpin-size, q: "Какие габариты у многослойного шпилечного фильтра на подложке RO3003?", where: [{source: "2110.04118", key: "47.13"}], answer: "47,13 × 37,42 мм"}
+- {id: negative-elements, q: "Как избавиться от отрицательных номиналов в безотражательном фильтре?", where: [{source: "1807.00021", section: "II"}], answer: "Эквивалентными подсхемами с трансформаторами: заменой параллельных и последовательных ветвей"}
+- {id: em-coupling-matrix, q: "Как получить матрицу связи из электромагнитного расчёта?", where: [{source: "2408.02870", section: "III"}], answer: "Из матричной передаточной функции импеданса узкополосным приближением"}
+- {id: tunable-notch, q: "В каких пределах перестраивается центральная частота режекторного фильтра с варакторами?", where: [{source: "1805.03783", key: "0.66 GHz to 0.99 GHz"}], answer: "0,66–0,99 ГГц при полосе около 18%"}
+- {id: dgs-cmrr, q: "Какое подавление синфазного сигнала у дифференциального фильтра на гантелевидных дефектах земли?", where: [{source: "1802.07406", key: "57 dB"}], answer: "57 дБ в полосе"}
+- {id: fbar-loss, q: "Что даёт основную часть потерь в FBAR-фильтре на 11,7 ГГц?", where: [{source: "2509.03679", section: "III.A"}], answer: "Низкая механическая добротность резонаторов (около 150): 3,86 дБ из 6,8 дБ; рассогласование — ещё 0,6 дБ"}
+- {id: fbar-thickness, q: "How thick is the ScAlN layer in the 11.7 GHz filter?", where: [{source: "2509.03679", key: "85 nm"}], answer: "85 nm"}
+- {id: baw-loss, q: "Какие минимальные потери у балансного BAW-фильтра на 19 ГГц?", where: [{source: "2606.00064", key: "1.3 dB"}], answer: "1,3 дБ у первого варианта, 1,58 дБ у второго"}
+- {id: waveguide-spurious, q: "На какой частоте появляется первая паразитная полоса у запредельного волноводного фильтра с диэлектрическими резонаторами?", where: [{source: "1909.00723", key: "4.8 GHz"}], answer: "Около 4,8 ГГц"}
+- {id: triplexer-isolation, q: "Какая развязка между каналами у микрополоскового триплексора для 5G?", where: [{source: "2608.13804", key: "45 dB"}, {source: "2608.13804", key: "45.2 dB"}], answer: "Больше 45,2 дБ"}
+- {id: dualband-values, q: "What element values does the 1.4 GHz single-band prototype have before it is turned into a dual-band filter?", where: [{source: "2405.06608", key: "44.4564"}], answer: "C = 44.4564 pF, L = 0.2907 nH, L01 = 5.6841 nH, L12 = 5.1442 nH"}
+- {id: wimax-values, q: "Какие ёмкости и индуктивности у шестирезонаторного двухполосного фильтра для WiMAX?", where: [{source: "2607.07661", key: "16.8368"}], answer: "C = 16,8368 пФ, L = 0,2844 нГн, C01 = 1,3840 пФ, C12 = 1,2159 пФ"}
+- {id: mmwave-limit, q: "Почему подавление в полосе задерживания у тонкоплёночных безотражательных фильтров на 60 ГГц не лучше 13,5 дБ?", where: [{source: "2307.01914", key: "13.5 dB"}], answer: "Это теоретический предел выбранной топологии"}
+- {id: sheet-resistance, q: "Что ограничило возвратные потери безотражательного фильтра для сверхпроводящих кубитов?", where: [{source: "2506.20645", key: "incorrect sheet resistance"}], answer: "Неверное поверхностное сопротивление резисторов (16 Ом вместо 26): 13,5 дБ в полосе задерживания"}
+- {id: cell-limit, q: "What is the peak stop-band attenuation per cascaded cell of the original reflectionless filter?", where: [{source: "1407.7825", key: "14.47 dB"}], answer: "14.47 dB"}
+- {id: siw-dataset, q: "Сколько времени заняла подготовка обучающей выборки для нейросети, которая проектирует SIW-структуры?", where: [{source: "2505.06936", key: "92 hours"}], answer: "Около 92 часов"}
+- {id: thick-bar, q: "Какую относительную полосу получили в изготовленном фильтре на толстых стержнях?", where: [{source: "1910.06638", key: "35.28"}], answer: "35,28% при добротности 1180"}
+
+- {id: lp-to-bp, q: "Как преобразовать фильтр-прототип нижних частот в полосовой?", where: [{source: RFDesign_vol4, section: "2.9.4"}, {source: RFDesign_vol4, section: "2.9.6"}, {source: "1607.03922", section: "2.2.3"}], answer: "Заменой частоты: последовательная L становится последовательным контуром, параллельная C — параллельным"}
+- {id: kuroda, q: "Что такое тождества Куроды и зачем они нужны?", where: [{source: RFDesign_vol4, section: "2.13.1"}], answer: "Замены отрезков линий и шлейфов, которые убирают нереализуемые последовательные шлейфы"}
+- {id: lumped-inverter, q: "How can an impedance inverter be built from lumped elements?", where: [{source: RFDesign_vol4, section: "2.8.5"}], answer: "As a T or Pi network with negative elements absorbed into the neighbours"}
+- {id: interdigital, q: "Как рассчитать встречно-стержневой фильтр с узкой или умеренной полосой?", where: [{source: Matthaei_Young_Jones_1963_vol2, section: "10.06"}], answer: "По методике Маттея, разд. 10.06"}
+- {id: combline, q: "Как проектируют гребенчатые фильтры?", where: [{source: Matthaei_Young_Jones_1963_vol1, section: "8.13"}], answer: "По методике Маттея, разд. 8.13"}
+
+- {id: none-transistor, q: "Какой коэффициент шума у транзистора ATF-54143 на 2 ГГц?", where: [], absent: ["ATF-54143", "ATF54143"]}
+- {id: none-graphene, q: "Какие потери у полосового фильтра на графене?", where: [], absent: ["graphene"]}
+- {id: none-price, q: "Сколько стоит заказать изготовление шпилечного фильтра?", where: [], absent: ["price of the filter", "manufacturing price", "fabrication cost of"]}
+- {id: none-liquid-crystal, q: "В каком диапазоне перестраивается фильтр на жидких кристаллах?", where: [], absent: ["liquid crystal", "liquid-crystal"]}
+- {id: none-ltcc-shrink, q: "What shrinkage of LTCC tape was assumed in the filter layout?", where: [], absent: ["shrinkage of the", "tape shrinkage"]}
