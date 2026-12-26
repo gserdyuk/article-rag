@@ -13,7 +13,7 @@ from typing import Literal
 from dotenv import load_dotenv
 from pydantic import BaseModel, Field, SerializeAsAny, model_validator
 
-from .device import DeviceFacts
+from .device import DeviceFacts, Model, Value
 from .profiles.filters import ArticleFacts, FilterFacts
 
 FORMAT = 2  # 1: one card per result, filters only
@@ -64,6 +64,27 @@ class Curve(BaseModel):
     note: str | None = None
 
 
+class Correction(BaseModel):
+    """The source itself is wrong. `facts` keep the stated value; use `actual` instead of it.
+    Set by a person or with a person's consent, never by the LLM."""
+
+    field: str
+    stated: float
+    actual: float
+    reason: str
+
+
+class Simulation(BaseModel):
+    """Our own calculation of the device from its card. Kept apart from `facts`, which hold only what the
+    source says. Set by the program, never by the LLM."""
+
+    model: Model
+    changed: str = Field("", description="what differs from the values of the source; empty if nothing does")
+    results: list[Value]
+    curve: str | None = Field(None, description="Touchstone file, path relative to the card file")
+    date: str
+
+
 class Card(BaseModel):
     format: Literal[2] = FORMAT
     id: str
@@ -71,6 +92,8 @@ class Card(BaseModel):
     origin: Origin
     check: Check = Field(default_factory=Check)
     curves: list[Curve] = Field(default_factory=list)
+    corrections: list[Correction] = Field(default_factory=list)
+    simulations: list[Simulation] = Field(default_factory=list)
     facts: SerializeAsAny[DeviceFacts]
 
     @model_validator(mode="before")

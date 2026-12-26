@@ -1,6 +1,7 @@
 """Charts of the filter profile: data taken from cards and Altair figures. No calls to Claude, no web page here."""
 from collections import Counter
 from collections.abc import Iterable
+from pathlib import Path
 
 import altair as alt
 import numpy as np
@@ -12,27 +13,27 @@ from .filters import FilterFacts, coupling_s, loss_db
 
 # The first word that occurs in the technology or layout decides. The order matters: "CPW" before "microstrip".
 FAMILIES = {
-    "копланарная линия": ("cpw", "coplanar"),
-    "акустические (BAW, FBAR)": ("baw", "fbar", "acoustic"),
+    "coplanar line": ("cpw", "coplanar"),
+    "acoustic (BAW, FBAR)": ("baw", "fbar", "acoustic"),
     "SIW": ("siw", "substrate integrated"),
-    "волновод": ("waveguide",),
-    "микрополосок": ("microstrip",),
-    "сосредоточенные L и C": ("lumped",),
+    "waveguide": ("waveguide",),
+    "microstrip": ("microstrip",),
+    "lumped L and C": ("lumped",),
 }
-OTHER = "другое"
-UNKNOWN = "не указано"
-BASES = {"measured": "измерение", "simulated": "моделирование", "calculated": "расчёт"}
-SHAPES = {"измерение": "circle", "моделирование": "triangle-up", "расчёт": "square"}
+OTHER = "other"
+UNKNOWN = "not stated"
+BASES = {"measured": "measured", "simulated": "simulated", "calculated": "calculated"}
+SHAPES = {"measured": "circle", "simulated": "triangle-up", "calculated": "square"}
 NAMES = {
-    "center_frequency": "центральная частота", "cutoff_frequency": "частота среза", "bandwidth": "полоса",
-    "fractional_bandwidth": "относительная полоса", "insertion_loss": "вносимые потери", "return_loss": "возвратные потери",
-    "ripple": "неравномерность", "stopband_rejection": "подавление вне полосы", "isolation": "развязка",
-    "common_mode_rejection": "подавление синфазного сигнала", "spurious_frequency": "паразитная полоса",
-    "transmission_zero": "нуль передачи", "unloaded_q": "собственная добротность", "group_delay": "групповая задержка",
+    "center_frequency": "center frequency", "cutoff_frequency": "cutoff frequency", "bandwidth": "bandwidth",
+    "fractional_bandwidth": "fractional bandwidth", "insertion_loss": "insertion loss", "return_loss": "return loss",
+    "ripple": "ripple", "stopband_rejection": "stopband rejection", "isolation": "isolation",
+    "common_mode_rejection": "common-mode rejection", "spurious_frequency": "spurious band",
+    "transmission_zero": "transmission zero", "unloaded_q": "unloaded Q", "group_delay": "group delay",
 }
 # Only three hues stay apart for colour-blind readers in a scatter plot; the rest is grey and named in the tooltip.
 HUES = {"light": ("#257de0", "#f47230", "#00b894", "#8a8a8a"), "dark": ("#338ced", "#e76624", "#00a888", "#8a8a8a")}
-COLOURED = ("микрополосок", "волновод", "акустические (BAW, FBAR)")
+COLOURED = ("microstrip", "waveguide", "acoustic (BAW, FBAR)")
 
 
 def family(facts: FilterFacts) -> str:
@@ -64,9 +65,9 @@ def bandwidth_and_loss(cards: Iterable[Card]) -> tuple[pd.DataFrame, list[str]]:
             if ratio is None and value("bandwidth") and centre:
                 ratio = value("bandwidth") / centre
             if ratio:
-                points.append({"фильтр": facts.name, "номер": card.id, "технология": family(facts),
-                               "полоса, %": ratio * 100, "потери, дБ": loss.value, "данные": BASES[loss.basis],
-                               "f0, ГГц": centre / 1e9 if centre else None, "условия": loss.conditions or "—"})
+                points.append({"filter": facts.name, "id": card.id, "technology": family(facts),
+                               "bandwidth, %": ratio * 100, "loss, dB": loss.value, "data": BASES[loss.basis],
+                               "f0, GHz": centre / 1e9 if centre else None, "conditions": loss.conditions or "—"})
         rows += points
         if losses and not points:
             skipped.append(card.id)
@@ -75,7 +76,7 @@ def bandwidth_and_loss(cards: Iterable[Card]) -> tuple[pd.DataFrame, list[str]]:
 
 def families(cards: Iterable[Card]) -> pd.DataFrame:
     counts = Counter(family(c.facts) for c in cards)
-    return pd.DataFrame([{"технология": k, "фильтров": n} for k, n in counts.most_common()])
+    return pd.DataFrame([{"technology": k, "filters": n} for k, n in counts.most_common()])
 
 
 def _band(facts: FilterFacts) -> tuple[float, float] | None:
@@ -98,56 +99,74 @@ def response(facts: FilterFacts, points: int = 801) -> tuple[pd.DataFrame, tuple
     ports = {p.name: p for p in facts.ports}
     if facts.circuit.completeness == "full" and {"in", "out"} <= ports.keys():
         try:
-            s, source = s21(facts, f), "схема из L, C и R, без потерь"
+            s, source = s21(facts, f), "circuit of L, C and R, lossless"
         except ValueError:  # an element or a port that the calculation does not know
             return None
     elif facts.couplings and facts.order:
         try:
-            s, source = coupling_s(facts.couplings, facts.order, centre, width, f)[1], "матрица связи, без потерь"
+            s, source = coupling_s(facts.couplings, facts.order, centre, width, f)[1], "coupling matrix, lossless"
         except ValueError:  # an unknown resonator name
             return None
     else:
         return None
-    table = pd.DataFrame({"частота, ГГц": f / 1e9, "S21, дБ": np.maximum(-loss_db(s), -80)})
+    table = pd.DataFrame({"frequency, GHz": f / 1e9, "S21, dB": np.maximum(-loss_db(s), -80)})
     return table, ((centre - width / 2) / 1e9, (centre + width / 2) / 1e9), source
 
 
+def touchstone(path: Path) -> pd.DataFrame:
+    """S11 and S21 in dB from a two-port file written by scripts/simulate_hplane.py: hertz, dB and angle."""
+    rows = [[float(x) for x in line.split()] for line in path.read_text(encoding="utf-8").splitlines()
+            if line.strip() and line[0] not in "!#"]
+    return pd.concat([pd.DataFrame({"frequency, GHz": [r[0] / 1e9 for r in rows], "dB": [max(r[k], -80) for r in rows],
+                                    "parameter": name}) for name, k in (("S11", 1), ("S21", 3))])
+
+
+def simulation_chart(data: pd.DataFrame, theme: str = "light") -> alt.Chart:
+    return alt.Chart(data).mark_line(strokeWidth=2).encode(
+        x=alt.X("frequency, GHz:Q", title="Frequency, GHz", scale=alt.Scale(zero=False, nice=False)),
+        y=alt.Y("dB:Q", title="S11 and S21, dB"),
+        color=alt.Color("parameter:N", title=None, scale=alt.Scale(domain=["S11", "S21"], range=[HUES[theme][1], HUES[theme][0]])),
+        strokeDash=alt.StrokeDash("parameter:N", title=None, scale=alt.Scale(domain=["S11", "S21"], range=[[5, 3], [1, 0]])),
+        tooltip=["parameter", alt.Tooltip("frequency, GHz:Q", format=".4g"), alt.Tooltip("dB:Q", format=".2f")],
+    ).properties(height=340)
+
+
 def loss_chart(data: pd.DataFrame, theme: str = "light") -> alt.Chart:
-    data = data.assign(цвет=data["технология"].where(data["технология"].isin(COLOURED), "остальные"))
-    shown = [n for n in (*COLOURED, "остальные") if n in set(data["цвет"])]
-    hue = dict(zip((*COLOURED, "остальные"), HUES[theme]))
+    data = data.assign(colour=data["technology"].where(data["technology"].isin(COLOURED), "other technologies"))
+    shown = [n for n in (*COLOURED, "other technologies") if n in set(data["colour"])]
+    hue = dict(zip((*COLOURED, "other technologies"), HUES[theme]))
     return alt.Chart(data).mark_point(filled=True, size=110, opacity=0.9).encode(
-        x=alt.X("полоса, %:Q", title="Относительная полоса, %", scale=alt.Scale(zero=True)),
-        y=alt.Y("потери, дБ:Q", title="Вносимые потери, дБ", scale=alt.Scale(zero=True)),
-        color=alt.Color("цвет:N", title="Технология", scale=alt.Scale(domain=shown, range=[hue[n] for n in shown])),
-        shape=alt.Shape("данные:N", title="Данные", legend=alt.Legend(
+        x=alt.X("bandwidth, %:Q", title="Fractional bandwidth, %", scale=alt.Scale(zero=True)),
+        y=alt.Y("loss, dB:Q", title="Insertion loss, dB", scale=alt.Scale(zero=True)),
+        color=alt.Color("colour:N", title="Technology", scale=alt.Scale(domain=shown, range=[hue[n] for n in shown])),
+        shape=alt.Shape("data:N", title="Data", legend=alt.Legend(
             symbolFillColor="#8a8a8a", symbolStrokeColor="#8a8a8a"), scale=alt.Scale(
-            domain=[b for b in SHAPES if b in set(data["данные"])],
-            range=[s for b, s in SHAPES.items() if b in set(data["данные"])])),
-        tooltip=["фильтр", "технология", alt.Tooltip("полоса, %:Q", format=".2f"),
-                 alt.Tooltip("потери, дБ:Q", format=".2f"), "данные", "условия",
-                 alt.Tooltip("f0, ГГц:Q", format=".4g"), "номер"],
+            domain=[b for b in SHAPES if b in set(data["data"])],
+            range=[s for b, s in SHAPES.items() if b in set(data["data"])])),
+        tooltip=["filter", "technology", alt.Tooltip("bandwidth, %:Q", format=".2f"),
+                 alt.Tooltip("loss, dB:Q", format=".2f"), "data", "conditions",
+                 alt.Tooltip("f0, GHz:Q", format=".4g"), "id"],
     ).properties(height=380)
 
 
 def families_chart(data: pd.DataFrame, theme: str = "light") -> alt.LayerChart:
     base = alt.Chart(data).encode(
-        x=alt.X("фильтров:Q", title="Фильтров", axis=alt.Axis(tickMinStep=1, format="d")),
-        y=alt.Y("технология:N", title=None, sort="-x", axis=alt.Axis(labelLimit=220)),
-        tooltip=["технология", "фильтров"])
+        x=alt.X("filters:Q", title="Filters", axis=alt.Axis(tickMinStep=1, format="d")),
+        y=alt.Y("technology:N", title=None, sort="-x", axis=alt.Axis(labelLimit=220)),
+        tooltip=["technology", "filters"])
     bars = base.mark_bar(color=HUES[theme][0], cornerRadiusEnd=4, size=18)
-    return (bars + base.mark_text(align="left", dx=6, color="#8a8a8a").encode(text="фильтров:Q")).properties(
+    return (bars + base.mark_text(align="left", dx=6, color="#8a8a8a").encode(text="filters:Q")).properties(
         height=40 * len(data) + 40)
 
 
 def response_chart(data: pd.DataFrame, band: tuple[float, float], theme: str = "light") -> alt.LayerChart:
-    x = alt.X("частота, ГГц:Q", title="Частота, ГГц", scale=alt.Scale(zero=False, nice=False))
-    tips = [alt.Tooltip("частота, ГГц:Q", format=".4g"), alt.Tooltip("S21, дБ:Q", format=".2f")]
-    area = alt.Chart(pd.DataFrame({"от": [band[0]], "до": [band[1]]})).mark_rect(
-        opacity=0.18, color="#8a8a8a").encode(x="от:Q", x2="до:Q")
+    x = alt.X("frequency, GHz:Q", title="Frequency, GHz", scale=alt.Scale(zero=False, nice=False))
+    tips = [alt.Tooltip("frequency, GHz:Q", format=".4g"), alt.Tooltip("S21, dB:Q", format=".2f")]
+    area = alt.Chart(pd.DataFrame({"from": [band[0]], "to": [band[1]]})).mark_rect(
+        opacity=0.18, color="#8a8a8a").encode(x="from:Q", x2="to:Q")
     base = alt.Chart(data).encode(x=x)
-    line = base.mark_line(color=HUES[theme][0], strokeWidth=2).encode(y=alt.Y("S21, дБ:Q", title="S21, дБ"))
-    near = alt.selection_point(nearest=True, on="pointerover", fields=["частота, ГГц"], empty=False, clear="pointerout")
+    line = base.mark_line(color=HUES[theme][0], strokeWidth=2).encode(y=alt.Y("S21, dB:Q", title="S21, dB"))
+    near = alt.selection_point(nearest=True, on="pointerover", fields=["frequency, GHz"], empty=False, clear="pointerout")
     hover = base.mark_rule(color="#8a8a8a").encode(
         opacity=alt.condition(near, alt.value(0.8), alt.value(0)), tooltip=tips).add_params(near)
     return (area + line + hover).properties(height=340)
