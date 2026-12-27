@@ -101,7 +101,11 @@ def _solve(residual: Callable, x: np.ndarray, lower, upper, steps: int) -> np.nd
         # a value with almost no effect must not make a huge step, so its share of the damping has a floor
         scale = np.diag(normal) + 1e-3 * np.diag(normal).max() + 1e-12
         for _ in range(8):
-            move = np.linalg.solve(normal + damping * np.diag(scale), -slope)
+            try:
+                move = np.linalg.solve(normal + damping * np.diag(scale), -slope)
+            except np.linalg.LinAlgError:
+                damping *= 5
+                continue
             y = np.clip(x + move * min(1, 0.3 / max(np.abs(move).max(), 1e-300)), lower, upper)
             new = residual(y)
             if new @ new < r @ r:
@@ -162,11 +166,14 @@ def _fit(facts: DeviceFacts, groups, x, margin: float) -> Fit:
 
 
 def optimize(facts: DeviceFacts, goals: Sequence[Goal], only: Sequence[str] | None = None, span: float = 10,
-             limits: Mapping[str, tuple[float, float]] | None = None, rounds: int = 40, steps: int = 25, **loss) -> Fit:
+             limits: Mapping[str, tuple[float, float]] | None = None, rounds: int = 40, steps: int = 25, tied: bool = True,
+             **loss) -> Fit:
     """`only`: names of the elements that may change. A value stays within a factor of `span` of the start.
     `limits`: "L", "C", "z0", "deg" -> the smallest and the largest value that can be made.
-    `loss`: line_q, coil_q, capacitor_q of `s_parameters`."""
+    `tied`: equal values stay equal. `loss`: line_q, coil_q, capacitor_q of `s_parameters`."""
     problem, groups = Problem(facts, goals, **loss), ties(facts, only)
+    if not tied:
+        groups = [[place] for group in groups for place in group]
     lower, upper = _room(facts, groups, span, limits)
     x, margin = _climb(problem, lambda x: apply(facts, groups, np.exp(x)), np.zeros(len(groups)), lower, upper, rounds, steps)
     return _fit(facts, groups, x, margin)
@@ -402,6 +409,17 @@ def with_trimmers(facts: DeviceFacts, nodes: Sequence[str], farad: float) -> Dev
     return facts.model_copy(update={"circuit": circuit})
 
 
+def _tuner_places(facts: DeviceFacts, tuners: Mapping[str, tuple[float, float]]):
+    """Place of the value and logarithms of the range for every tuner, in the order of `tuners`."""
+    if any(not 0 < low <= 1 <= high for low, high in tuners.values()):
+        raise ValueError("the range of a tuner must contain 1, where it stands before tuning")
+    found = {e.name: (i, next((j for j, p in enumerate(e.params) if p.name in ("L", "C", "deg")), None))
+             for i, e in enumerate(facts.circuit.elements)}
+    if not tuners or any(found.get(n, (0, None))[1] is None for n in tuners):
+        raise ValueError("a tuner must be an L, a C or a line of this circuit")
+    return [[found[n]] for n in tuners], np.log(np.array(list(tuners.values())))
+
+
 def _tuned(problem: Problem, made: Sequence[Callable], low, high) -> tuple[np.ndarray, np.ndarray]:
     """Margins of the made filters before and after tuning; a filter that is good is not touched."""
     before, after = [], []
@@ -418,17 +436,41 @@ def tuned_yield(facts: DeviceFacts, goals: Sequence[Goal], tolerance: Mapping[st
     element -> how many times its L, C or electrical length can be made smaller and larger, (0.9, 1) if a line can only
     be cut. The tuner is set by the full S11 and S21, as with a network analyser."""
     problem, rng, (parts, size) = Problem(facts, goals, **loss), np.random.default_rng(seed), _parts(facts, tolerance)
-    places, ranges = [], []
-    for i, e in enumerate(facts.circuit.elements):
-        if e.name in tuners:
-            places.append([(i, next((j for j, p in enumerate(e.params) if p.name in ("L", "C", "deg")), None))])
-            ranges.append(tuners[e.name])
-    if len(places) != len(tuners) or any(p[0][1] is None for p in places):
-        raise ValueError("a tuner must be an L, a C or a line of this circuit")
-    if any(not 0 < low <= 1 <= high for low, high in ranges):
-        raise ValueError("the range of a tuner must contain 1, where it stands before tuning")
+    places, ranges = _tuner_places(facts, tuners)
     made = [apply(facts, parts, 1 + size * rng.uniform(-1, 1, len(parts))) for _ in range(count)]
-    return _tuned(problem, [lambda x, f=f: apply(f, places, np.exp(x)) for f in made], *np.log(np.array(ranges).T))
+    return _tuned(problem, [lambda x, f=f: apply(f, places, np.exp(x)) for f in made], *ranges.T)
+
+
+def choose_tuners(facts: DeviceFacts, goals: Sequence[Goal], tolerance: Mapping[str, float],
+                  candidates: Mapping[str, tuple[float, float]], enough: float = 0.95, most: int = 8, count: int = 24,
+                  seed: int = 1, **loss) -> list[tuple[str, float]]:
+    """Few tuners instead of all: each time the one is added that brings the made filters nearest to the mask. Returns the
+    names with the yield reached after each; it was seen on the same `count` filters, so check it with `tuned_yield`.
+    A set found one by one is not always the smallest."""
+    problem, rng, (parts, size) = Problem(facts, goals, **loss), np.random.default_rng(seed), _parts(facts, tolerance)
+    places, ranges = _tuner_places(facts, candidates)
+    names, chosen, out = list(candidates), [], []
+    made = [apply(facts, parts, 1 + size * rng.uniform(-1, 1, len(parts))) for _ in range(count)]
+    set_to, margins = [np.zeros(0)] * count, np.array([problem.margin(f) for f in made])
+    while len(chosen) < min(most, len(names)) and (margins >= 0).mean() < enough:
+        best = None
+        for k in set(range(len(names))) - set(chosen):
+            trial = [*chosen, k]
+            where, low, high = [places[i] for i in trial], *ranges[trial].T
+            xs, ms = list(set_to), margins.copy()
+            for i, f in enumerate(made):
+                if margins[i] < 0:
+                    x, m = _climb(problem, lambda x: apply(f, where, np.exp(x)), np.append(set_to[i], 0.0), low, high, 5, 6, enough=0.0)
+                    xs[i], ms[i] = x, m
+                else:
+                    xs[i] = np.append(set_to[i], 0.0)
+            score = np.minimum(ms, 0).mean()
+            if best is None or score > best[0]:
+                best = score, k, xs, ms
+        _, k, set_to, margins = best
+        chosen.append(k)
+        out.append((names[k], float((margins >= 0).mean())))
+    return out
 
 
 def trimmed_yield(model: Sizes, goals: Sequence[Goal], tolerance: Mapping[str, float], cuts: Mapping[str, float],

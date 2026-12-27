@@ -184,6 +184,7 @@ source (article, book, thesis) → file → section (tree) → element → chunk
 - `scripts/optimize_card.py` fits the circuit of a card to a mask and estimates the yield for given tolerances;
   `--centre` moves the values for the best yield, `--shift` moves the filter in frequency, `--tune` shows how much tuning of every
   made filter helps. Sizes of printed filters: `optimize_sizes` in [optimize.py](src/article_rag/optimize.py).
+- `scripts/evolve_filter.py` looks for new circuits of L and C that meet a mask, by random changes and selection.
 - `scripts/simulate_hplane.py` calculates waveguide filters from their cards. It needs the simulator library
   `on-simulators`, which is private too; everything else works without it.
 - `circuit.py` calculates S11 and S21 of a circuit of L, C, R, transmission lines, stubs and coupled lines. `planar.py` builds such a

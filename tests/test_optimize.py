@@ -3,7 +3,7 @@ import pytest
 
 from article_rag import planar, simulators
 from article_rag.device import Circuit, DeviceFacts, Element, Param, Port
-from article_rag.optimize import (Goal, Problem, Sizes, centre, optimize, optimize_sizes, retune, retune_sizes, shifted, trimmed_yield,
+from article_rag.optimize import (Goal, Problem, Sizes, centre, choose_tuners, optimize, optimize_sizes, retune, retune_sizes, shifted, trimmed_yield,
                                   tuned_yield, with_trimmers, yield_, yield_of_sizes)
 
 W = 2 * np.pi
@@ -168,6 +168,15 @@ def test_tuning_after_manufacture():
     for tuners, message in (({"R9": (0.9, 1)}, "must be an L"), ({"C1": (1.1, 1.2)}, "must contain 1")):
         with pytest.raises(ValueError, match=message):
             tuned_yield(start, BANDPASS, tolerance, tuners)
+
+
+def test_useful_tuners_are_chosen():
+    """The coils are off, so the capacitors of both resonators help and one that can hardly be moved does not."""
+    start, r = optimize(resonators(), BANDPASS).facts, (0.7, 1.4)
+    chosen = choose_tuners(start, BANDPASS, {"L": 0.1}, {"C1": r, "Cin": (0.999, 1.001), "C2": r}, count=12)
+    assert {n for n, _ in chosen[:2]} == {"C1", "C2"} and chosen[-1][1] >= 0.9
+    shares = [s for _, s in chosen]
+    assert shares == sorted(shares)
 
 
 def test_trimmers_are_added():
