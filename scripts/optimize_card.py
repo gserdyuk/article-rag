@@ -9,7 +9,7 @@ import sys
 import time
 
 from article_rag import cards
-from article_rag.optimize import Goal, Problem, centre, optimize, yield_
+from article_rag.optimize import Goal, Problem, centre, optimize, retune, tuned_yield, yield_
 
 
 def goal(text: str) -> Goal:
@@ -30,9 +30,13 @@ def main() -> None:
     ap.add_argument("--capacitor-q", type=float)
     ap.add_argument("--tolerance", type=float, help="percent, for the yield")
     ap.add_argument("--centre", action="store_true", help="then move the values for the best yield, about a minute")
+    ap.add_argument("--shift", help="then move the filter by these megahertz, e.g. -100,-20,20,100")
+    ap.add_argument("--keep", choices=("hertz", "percent"), default="hertz", help="what stays of the bandwidth when the filter moves")
+    ap.add_argument("--tune", help="elements to tune in every made filter, e.g. C1,C2; needs --tolerance")
+    ap.add_argument("--tune-range", type=float, default=10, help="percent up and down, 10 by default")
     args = ap.parse_args()
-    if args.centre and not args.tolerance:
-        ap.error("--centre needs --tolerance")
+    if (args.centre or args.tune) and not args.tolerance:
+        ap.error("--centre and --tune need --tolerance")
     facts = cards.load(cards.shown_dir())[args.card].facts
     loss = {"coil_q": args.coil_q, "capacitor_q": args.capacitor_q}
     start = time.perf_counter()
@@ -52,6 +56,14 @@ def main() -> None:
         for name, f in versions:
             share, margins = yield_(f, args.goal, t, **loss)
             print(f"yield {name}: {share:.0%} at ±{args.tolerance:g} %, median margin {sorted(margins)[len(margins) // 2]:.2f} dB")
+
+    if args.tune:
+        r = args.tune_range / 100
+        raw, tuned = tuned_yield(final, args.goal, t, dict.fromkeys(args.tune.split(","), (1 - r, 1 + r)), **loss)
+        print(f"60 made filters: {(raw >= 0).mean():.0%} good, {(tuned >= 0).mean():.0%} after tuning by up to ±{args.tune_range:g} %")
+    if args.shift:
+        for s, moved in retune(final, args.goal, [float(x) * 1e6 for x in args.shift.split(",")], args.keep, only, **loss).items():
+            print(f"shift {s / 1e6:+g} MHz: margin {moved.margin:.2f} dB")
 
 
 if __name__ == "__main__":

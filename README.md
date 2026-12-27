@@ -182,7 +182,8 @@ source (article, book, thesis) → file → section (tree) → element → chunk
 - `scripts/extract_cards.py` fills cards from articles with Claude, one by one or as a batch for half the price. It costs money.
 - `scripts/read_schematics.py` reads the circuits of the cards from the figures of an article with Claude. It costs money too.
 - `scripts/optimize_card.py` fits the circuit of a card to a mask and estimates the yield for given tolerances;
-  `--centre` moves the values for the best yield. Sizes of printed filters: `optimize_sizes` in [optimize.py](src/article_rag/optimize.py).
+  `--centre` moves the values for the best yield, `--shift` moves the filter in frequency, `--tune` shows how much tuning of every
+  made filter helps. Sizes of printed filters: `optimize_sizes` in [optimize.py](src/article_rag/optimize.py).
 - `scripts/simulate_hplane.py` calculates waveguide filters from their cards. It needs the simulator library
   `on-simulators`, which is private too; everything else works without it.
 - `circuit.py` calculates S11 and S21 of a circuit of L, C, R, transmission lines, stubs and coupled lines. `planar.py` builds such a

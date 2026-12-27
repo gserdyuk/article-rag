@@ -3,7 +3,8 @@ import pytest
 
 from article_rag import planar, simulators
 from article_rag.device import Circuit, DeviceFacts, Element, Param, Port
-from article_rag.optimize import Goal, Problem, Sizes, centre, optimize, optimize_sizes, yield_, yield_of_sizes
+from article_rag.optimize import (Goal, Problem, Sizes, centre, optimize, optimize_sizes, retune, retune_sizes, shifted, trimmed_yield,
+                                  tuned_yield, with_trimmers, yield_, yield_of_sizes)
 
 W = 2 * np.pi
 
@@ -118,3 +119,78 @@ def test_an_element_that_vanishes_is_reported():
         return ladder(1, 2, 1) if size["w"] <= 1 else ladder(1)
     with pytest.raises(ValueError, match="must not depend"):
         Sizes(build, {"w": 1.0})
+
+
+def resonators():
+    """Two shunt resonators coupled by a capacitor: a bandpass filter near 1 GHz."""
+    def part(kind, name, a, b, value):
+        return Element(name=name, kind=kind, nodes=[a, b], params=[Param(name=kind, value=value)])
+    return DeviceFacts(name="x", ports=[Port(name="in", node="in", ohm=50), Port(name="out", node="out", ohm=50)],
+                       circuit=Circuit(completeness="full", elements=[
+                           part("C", "Cin", "in", "a", 1.2e-12), part("L", "L1", "a", "0", 5e-9), part("C", "C1", "a", "0", 3.6e-12),
+                           part("C", "C12", "a", "b", 0.5e-12), part("L", "L2", "b", "0", 5e-9), part("C", "C2", "b", "0", 3.6e-12),
+                           part("C", "Cout", "b", "out", 1.2e-12)]))
+
+
+BANDPASS = [Goal("return_loss", 0.96e9, 1.04e9, 12), Goal("rejection", 0.5e9, 0.7e9, 15), Goal("rejection", 1.5e9, 2e9, 10)]
+
+
+def test_shifted_mask():
+    hertz, percent = (shifted(BANDPASS, 0.1e9, keep) for keep in ("hertz", "percent"))
+    assert (hertz[0].start, hertz[0].stop) == pytest.approx((1.06e9, 1.14e9))
+    assert (percent[0].start, percent[0].stop) == pytest.approx((1.056e9, 1.144e9))
+    with pytest.raises(ValueError, match="larger than the centre"):
+        shifted(BANDPASS, -1e9)
+
+
+def test_retuning_in_percent_is_scaling():
+    """All L and C divided by the ratio of the frequencies give the same filter, so nothing may be lost."""
+    start = optimize(resonators(), BANDPASS)
+    assert start.margin > 0
+    moved = retune(start.facts, BANDPASS, [-0.5e9, 0.02e9, 0.5e9], "percent")
+    assert list(moved) == [-0.5e9, 0.02e9, 0.5e9] and all(m.margin >= start.margin - 1e-6 for m in moved.values())
+
+
+def test_range_of_retuning_with_capacitors_only():
+    start = optimize(resonators(), BANDPASS).facts
+    moved = retune(start, BANDPASS, [0.02e9, 0.4e9], only=["C1", "C2"])
+    assert moved[0.02e9].margin > 0 > moved[0.4e9].margin
+    assert moved[0.02e9].changed.keys() == {"C1.C", "C2.C"} and moved[0.02e9].changed["C1.C"][1] < start.circuit.elements[2]["C"]
+
+
+def test_tuning_after_manufacture():
+    start, tolerance = optimize(resonators(), BANDPASS).facts, {"L": 0.1, "C": 0.1}
+    before, after = tuned_yield(start, BANDPASS, tolerance, {"C1": (0.7, 1.4), "C2": (0.7, 1.4)}, count=40)
+    assert (after >= before).all() and (after >= 0).mean() > (before >= 0).mean() + 0.2
+    # the same filters, but the capacitors can only be cut
+    one_way = tuned_yield(start, BANDPASS, tolerance, {"C1": (0.7, 1), "C2": (0.7, 1)}, count=40)
+    assert (one_way[0] == before).all() and (before >= 0).mean() < (one_way[1] >= 0).mean() < (after >= 0).mean()
+    for tuners, message in (({"R9": (0.9, 1)}, "must be an L"), ({"C1": (1.1, 1.2)}, "must contain 1")):
+        with pytest.raises(ValueError, match=message):
+            tuned_yield(start, BANDPASS, tolerance, tuners)
+
+
+def test_trimmers_are_added():
+    facts = with_trimmers(resonators(), ["a", "b"], 0.3e-12)
+    assert [(e.name, e.nodes) for e in facts.circuit.elements[-2:]] == [("Ct1", ["a", "0"]), ("Ct2", ["b", "0"])]
+    assert len(resonators().circuit.elements) == 7
+    with pytest.raises(ValueError, match="no such node"):
+        with_trimmers(resonators(), ["z"], 1e-12)
+
+
+def test_cutting_a_line():
+    """A line that is too long can be cut to the right length, one that is too short cannot."""
+    goals = [Goal("return_loss", 0.98e9, 1.02e9, 32)]
+    for length, good in ((22.5e-3 * 1.06, 1), (22.5e-3 * 0.9, 0)):
+        model = Sizes(matching_line(simple_line), {"w": 0.72e-3, "l": length})
+        before, after = trimmed_yield(model, goals, {"l": 0.1e-3}, {"l": 0.15}, count=10)
+        assert (before < 0).all() and (after >= 0).mean() == good
+
+
+def test_retuning_of_sizes():
+    model = Sizes(matching_line(simple_line), {"w": 0.72e-3, "l": 22.5e-3})
+    moved = retune_sizes(model, [Goal("return_loss", 0.9e9, 1.1e9, 10)], [0.1e9, 0.5e9])
+    assert moved[0.5e9].changed["l"][1] == pytest.approx(15e-3, rel=5e-3)  # a quarter of the wave at 1.5 GHz
+    assert moved[0.5e9].changed["l"][0] == moved[0.1e9].changed["l"][1]
+    with pytest.raises(ValueError, match="one way"):
+        retune_sizes(model, BANDPASS[:1], [-1e6, 1e6])

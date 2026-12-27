@@ -5,16 +5,17 @@ margin * weight dB. It is a local search (Levenberg-Marquardt over the logarithm
 that already works roughly, and it does not change the connections.
 
 `optimize` changes the values of a circuit, `optimize_sizes` the sizes of a printed filter, `centre` moves the values so
-that more filters with real parts meet the mask."""
+that more filters with real parts meet the mask. `retune` moves a filter in frequency, `tuned_yield` shows how much it
+helps to tune every made filter."""
 from collections.abc import Callable, Mapping, Sequence
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Literal
 
 import numpy as np
 
 from .circuit import s_parameters
-from .device import DeviceFacts
+from .device import DeviceFacts, Element, Param
 
 TUNED = {"L": ("L",), "C": ("C",), "line": ("z0", "deg"), "open_stub": ("z0", "deg"), "short_stub": ("z0", "deg")}
 
@@ -97,9 +98,11 @@ def _solve(residual: Callable, x: np.ndarray, lower, upper, steps: int) -> np.nd
             break
         jac = np.stack([(residual(x + d) - r) / 1e-5 for d in 1e-5 * np.eye(len(x))], axis=1)
         normal, slope = jac.T @ jac, jac.T @ r
+        # a value with almost no effect must not make a huge step, so its share of the damping has a floor
+        scale = np.diag(normal) + 1e-3 * np.diag(normal).max() + 1e-12
         for _ in range(8):
-            move = np.linalg.solve(normal + damping * (np.diag(np.diag(normal)) + 1e-9 * np.eye(len(x))), -slope)
-            y = np.clip(x + np.clip(move, -0.3, 0.3), lower, upper)
+            move = np.linalg.solve(normal + damping * np.diag(scale), -slope)
+            y = np.clip(x + move * min(1, 0.3 / max(np.abs(move).max(), 1e-300)), lower, upper)
             new = residual(y)
             if new @ new < r @ r:
                 gain = 1 - (new @ new) / (r @ r)
@@ -113,13 +116,16 @@ def _solve(residual: Callable, x: np.ndarray, lower, upper, steps: int) -> np.nd
     return x
 
 
-def _climb(problem: Problem, at: Callable, start: np.ndarray, lower, upper, rounds: int, steps: int):
-    """The best point and its margin; `at(x)` is the circuit at a point."""
+def _climb(problem: Problem, at: Callable, start: np.ndarray, lower, upper, rounds: int, steps: int,
+           enough: float = np.inf):
+    """The best point and its margin; `at(x)` is the circuit at a point. Stops as soon as the margin is `enough`."""
     best = np.clip(start, lower, upper)
     top = problem.margin(at(best))
     # aim a little above the best margin; a miss still shows a better point or halves the aim
     ahead = max(1.0, -top)
     for _ in range(rounds):
+        if top >= enough:
+            break
         x = _solve(lambda x: np.minimum(problem.excess(at(x)) - (top + ahead) * problem.weight, 0), best, lower, upper, steps)
         margin = problem.margin(at(x))
         if margin > top + 1e-4:
@@ -255,6 +261,13 @@ class Sizes:
                                                     for p in e.params]}) for e in self.facts.circuit.elements]
         return self.facts.model_copy(update={"circuit": self.facts.circuit.model_copy(update={"elements": elements})})
 
+    def scaled(self, k: float) -> np.ndarray:
+        """Sizes with all electrical lengths, L and C multiplied by `k` and the impedances kept, as nearly as possible:
+        the same filter at a frequency `k` times lower."""
+        wanted = np.array([np.log(k) if p.name in ("deg", "deg_o", "L", "C", "length") else 0.0
+                           for e in self.facts.circuit.elements for p in e.params])
+        return self.x + np.linalg.lstsq(self.slope, wanted, rcond=1e-6)[0]
+
     def learn(self, x) -> DeviceFacts:
         """Exact circuit at `x`; the slope is corrected so that it leads there (Broyden)."""
         exact, d = self._built(x), x - self.x
@@ -308,3 +321,129 @@ def yield_of_sizes(model: Sizes, goals: Sequence[Goal], tolerance: Mapping[str, 
         raise ValueError("a tolerance is larger than the size")
     margins = np.array([problem.margin(model.at(np.log(value + largest * rng.uniform(-1, 1, value.size)))) for _ in range(count)])
     return float((margins >= 0).mean()), margins
+
+
+def shifted(goals: Sequence[Goal], shift: float, keep: Literal["hertz", "percent"] = "hertz") -> list[Goal]:
+    """The mask moved by `shift` hertz. `keep`: what stays the same, the bandwidth in hertz or in percent. The centre is
+    that of all goals for the passband."""
+    band = [g for g in goals if g.what != "rejection"]
+    if not band:
+        raise ValueError("the mask has no passband")
+    centre = (min(g.start for g in band) + max(g.stop for g in band)) / 2
+    if shift <= -centre:
+        raise ValueError("the shift is larger than the centre frequency")
+    k = 1 + shift / centre
+    return [replace(g, start=g.start * k, stop=g.stop * k) if keep == "percent" else
+            replace(g, start=g.start + shift, stop=g.stop + shift) for g in goals]
+
+
+def retune(facts: DeviceFacts, goals: Sequence[Goal], shifts: Sequence[float], keep: Literal["hertz", "percent"] = "hertz",
+           only: Sequence[str] | None = None, limits: Mapping[str, tuple[float, float]] | None = None, **loss) -> dict[float, Fit]:
+    """The filter moved by each of `shifts`, in hertz; `goals` is the mask before the move. Each shift starts from the
+    nearest one that is done. With `only` the result shows how far the filter can be tuned with these elements alone.
+    `limits` as in `optimize`."""
+    groups = ties(facts, only)
+    band = [g for g in goals if g.what != "rejection"]
+    done: dict[float, Fit] = {}
+    for shift in sorted(set(shifts), key=abs):
+        mask = shifted(goals, shift, keep)
+        centre = (min(g.start for g in band) + max(g.stop for g in band)) / 2
+        near = min((s for s in done if s * shift >= 0), key=lambda s: abs(s - shift), default=0.0)
+        base = done[near].facts if near in done else facts
+        # all values in proportion to the wavelength; a capacitor or a coil alone must change as its square
+        k, problem = (centre + near) / (centre + shift), Problem(facts, mask, **loss)
+        guesses = [apply(base, groups, [1.0 if base.circuit.elements[g[0][0]].params[g[0][1]].name == "z0" else k**n
+                                        for g in groups]) for n in (0, 1, 2)]
+        lower, upper = _room(facts, groups, 1e3, limits)
+        starts = [np.clip([np.log(f.circuit.elements[g[0][0]].params[g[0][1]].value
+                                  / facts.circuit.elements[g[0][0]].params[g[0][1]].value) for g in groups], lower, upper)
+                  for f in guesses]
+        at = lambda x: apply(facts, groups, np.exp(x))
+        start = max(starts, key=lambda x: problem.margin(at(x)))
+        x, margin = _climb(problem, at, start, lower, upper, 40, 25)
+        done[shift] = _fit(facts, groups, x, margin)
+    return {s: done[s] for s in sorted(done)}
+
+
+def retune_sizes(model: Sizes, goals: Sequence[Goal], shifts: Sequence[float], keep: Literal["hertz", "percent"] = "hertz",
+                 **options) -> dict[float, Fit]:
+    """As `retune`, for sizes; `options` as in `optimize_sizes`. All shifts must go one way, the model ends at the last."""
+    loss = {k: v for k, v in options.items() if k not in ("limits", "only", "trust", "rounds")}
+    only, limits = options.get("only"), options.get("limits") or {}
+    low, high = np.log([limits.get(n, (1e-12, 1e12)) for n in model.names]).T
+    band = [g for g in goals if g.what != "rejection"]
+    if min(shifts) < 0 < max(shifts):
+        raise ValueError("shift one way at a time: the model moves with the filter")
+    done, now = {}, 0.0
+    for s in sorted(set(shifts), key=abs):
+        mask = shifted(goals, s, keep)
+        centre = (min(g.start for g in band) + max(g.stop for g in band)) / 2
+        x = np.clip(model.scaled((centre + now) / (centre + s)), low, high)
+        x = np.where([only is None or n in only for n in model.names], x, model.x)
+        problem, before = Problem(model.facts, mask, **loss), model.sizes(model.x)
+        exact = model.learn(x)
+        if problem.margin(exact) > problem.margin(model.facts):
+            model.move(x, exact)
+        fit = optimize_sizes(model, mask, **options)
+        done[s], now = replace(fit, changed={n: (before[n], b) for n, (_, b) in fit.changed.items()}), s
+    return done
+
+
+def with_trimmers(facts: DeviceFacts, nodes: Sequence[str], farad: float) -> DeviceFacts:
+    """Trimming capacitors from these nodes to the ground, named Ct1, Ct2, ...; the other values must then be optimized
+    again, with the trimmers in the middle of their range."""
+    known = {n for e in facts.circuit.elements for n in e.nodes}
+    if missing := set(nodes) - known:
+        raise ValueError(f"no such node: {', '.join(sorted(missing))}")
+    new = [Element(name=f"Ct{i}", kind="C", nodes=[n, "0"], params=[Param(name="C", value=farad)]) for i, n in enumerate(nodes, 1)]
+    if clash := {e.name for e in new} & {e.name for e in facts.circuit.elements}:
+        raise ValueError(f"the circuit already has {', '.join(sorted(clash))}")
+    circuit = facts.circuit.model_copy(update={"elements": [*facts.circuit.elements, *new]})
+    return facts.model_copy(update={"circuit": circuit})
+
+
+def _tuned(problem: Problem, made: Sequence[Callable], low, high) -> tuple[np.ndarray, np.ndarray]:
+    """Margins of the made filters before and after tuning; a filter that is good is not touched."""
+    before, after = [], []
+    for at in made:
+        nothing = np.zeros(len(low))
+        before.append(problem.margin(at(nothing)))
+        after.append(before[-1] if before[-1] >= 0 else _climb(problem, at, nothing, low, high, 12, 12, enough=0.0)[1])
+    return np.array(before), np.array(after)
+
+
+def tuned_yield(facts: DeviceFacts, goals: Sequence[Goal], tolerance: Mapping[str, float],
+                tuners: Mapping[str, tuple[float, float]], count: int = 60, seed: int = 0, **loss) -> tuple[np.ndarray, np.ndarray]:
+    """Margins of filters with random deviations before and after each of them is tuned on its own. `tuners`: name of an
+    element -> how many times its L, C or electrical length can be made smaller and larger, (0.9, 1) if a line can only
+    be cut. The tuner is set by the full S11 and S21, as with a network analyser."""
+    problem, rng, (parts, size) = Problem(facts, goals, **loss), np.random.default_rng(seed), _parts(facts, tolerance)
+    places, ranges = [], []
+    for i, e in enumerate(facts.circuit.elements):
+        if e.name in tuners:
+            places.append([(i, next((j for j, p in enumerate(e.params) if p.name in ("L", "C", "deg")), None))])
+            ranges.append(tuners[e.name])
+    if len(places) != len(tuners) or any(p[0][1] is None for p in places):
+        raise ValueError("a tuner must be an L, a C or a line of this circuit")
+    if any(not 0 < low <= 1 <= high for low, high in ranges):
+        raise ValueError("the range of a tuner must contain 1, where it stands before tuning")
+    made = [apply(facts, parts, 1 + size * rng.uniform(-1, 1, len(parts))) for _ in range(count)]
+    return _tuned(problem, [lambda x, f=f: apply(f, places, np.exp(x)) for f in made], *np.log(np.array(ranges).T))
+
+
+def trimmed_yield(model: Sizes, goals: Sequence[Goal], tolerance: Mapping[str, float], cuts: Mapping[str, float],
+                  count: int = 60, seed: int = 0, **loss) -> tuple[np.ndarray, np.ndarray]:
+    """As `tuned_yield`, for a printed filter: `cuts` is the largest part of a length or a width that can be cut off,
+    nothing can be added. So make the sizes in `cuts` a little larger than the best ones."""
+    problem, rng = Problem(model.facts, goals, **loss), np.random.default_rng(seed)
+    if unknown := (set(tolerance) | set(cuts)) - set(model.names):
+        raise ValueError(f"no such size: {', '.join(sorted(unknown))}")
+    if any(not 0 < c < 1 for c in cuts.values()):
+        raise ValueError("a cut is a part of the size between 0 and 1")
+    largest, value = np.array([tolerance.get(n, 0.0) for n in model.names]), np.exp(model.x)
+    if np.any(largest >= value):
+        raise ValueError("a tolerance is larger than the size")
+    pick = np.eye(len(model.names))[[model.names.index(n) for n in cuts]]
+    made = [np.log(value + largest * rng.uniform(-1, 1, value.size)) for _ in range(count)]
+    low = np.log1p(-np.array(list(cuts.values())))
+    return _tuned(problem, [lambda x, m=m: model.at(m + x @ pick) for m in made], low, np.zeros(len(cuts)))
