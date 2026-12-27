@@ -9,7 +9,7 @@ import sys
 import time
 
 from article_rag import cards
-from article_rag.optimize import Goal, Problem, optimize, yield_
+from article_rag.optimize import Goal, Problem, centre, optimize, yield_
 
 
 def goal(text: str) -> Goal:
@@ -29,17 +29,27 @@ def main() -> None:
     ap.add_argument("--coil-q", type=float)
     ap.add_argument("--capacitor-q", type=float)
     ap.add_argument("--tolerance", type=float, help="percent, for the yield")
+    ap.add_argument("--centre", action="store_true", help="then move the values for the best yield, about a minute")
     args = ap.parse_args()
+    if args.centre and not args.tolerance:
+        ap.error("--centre needs --tolerance")
     facts = cards.load(cards.shown_dir())[args.card].facts
     loss = {"coil_q": args.coil_q, "capacitor_q": args.capacitor_q}
     start = time.perf_counter()
     fit = optimize(facts, args.goal, args.only.split(",") if args.only else None, span=args.span, **loss)
     print(f"margin {Problem(facts, args.goal, **loss).margin(facts):.2f} -> {fit.margin:.2f} dB in {time.perf_counter() - start:.1f} s")
-    for name, (a, b) in fit.changed.items():
-        print(f"  {name}: {a:.4g} -> {b:.4g} ({(b / a - 1) * 100:+.1f} %)")
+    only, versions, final = args.only.split(",") if args.only else None, [("before", facts), ("after", fit.facts)], fit.facts
     if args.tolerance:
         t = dict.fromkeys(("L", "C", "z0", "deg"), args.tolerance / 100)
-        for name, f in (("before", facts), ("after", fit.facts)):
+        if args.centre:
+            final = centre(fit.facts, args.goal, t, only, span=args.span, **loss).facts
+            versions.append(("centred", final))
+    for name in fit.changed:
+        i, p = next((i, p) for i, e in enumerate(facts.circuit.elements) for p in e.params if f"{e.name}.{p.name}" == name)
+        a, b = p.value, final.circuit.elements[i][p.name]
+        print(f"  {name}: {a:.4g} -> {b:.4g} ({(b / a - 1) * 100:+.1f} %)")
+    if args.tolerance:
+        for name, f in versions:
             share, margins = yield_(f, args.goal, t, **loss)
             print(f"yield {name}: {share:.0%} at ±{args.tolerance:g} %, median margin {sorted(margins)[len(margins) // 2]:.2f} dB")
 

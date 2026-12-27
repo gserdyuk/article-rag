@@ -2,8 +2,12 @@
 
 The mask is a list of goals. The optimizer looks for the largest margin: all goals with `weight` are exceeded by
 margin * weight dB. It is a local search (Levenberg-Marquardt over the logarithms of the values), so it needs a circuit
-that already works roughly, and it does not change the connections."""
-from collections.abc import Sequence
+that already works roughly, and it does not change the connections.
+
+`optimize` changes the values of a circuit, `optimize_sizes` the sizes of a printed filter, `centre` moves the values so
+that more filters with real parts meet the mask."""
+from collections.abc import Callable, Mapping, Sequence
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from typing import Literal
 
@@ -31,7 +35,7 @@ class Goal:
 class Fit:
     facts: DeviceFacts
     margin: float  # dB, negative if the mask is not met
-    changed: dict[str, tuple[float, float]] = field(default_factory=dict)  # "L1.L": before, after
+    changed: dict[str, tuple[float, float]] = field(default_factory=dict)  # "L1.L" or the name of a size: before, after
 
 
 class Problem:
@@ -48,7 +52,9 @@ class Problem:
 
     def excess(self, facts: DeviceFacts) -> np.ndarray:
         """How many dB better than the goal at every point. Deep zeros are cut: they are of no use to the mask."""
-        s11, s21 = s_parameters(facts, self.freq, **self.losses)
+        return self.excess_of(*s_parameters(facts, self.freq, **self.losses))
+
+    def excess_of(self, s11: np.ndarray, s21: np.ndarray) -> np.ndarray:
         value = -20 * np.log10(np.maximum(np.abs(np.where(self.reflected, s11, s21)), 1e-10))
         return np.minimum(self.sign * (value - self.level), 60)
 
@@ -75,54 +81,47 @@ def ties(facts: DeviceFacts, only: Sequence[str] | None = None) -> list[list[tup
 
 
 def apply(facts: DeviceFacts, groups, factors) -> DeviceFacts:
-    out = facts.model_copy(update={"circuit": facts.circuit.model_copy(deep=True)})
-    for group, factor in zip(groups, factors):
-        for i, j in group:
-            out.circuit.elements[i].params[j].value *= float(factor)
-    return out
+    """The same circuit with the values of every group multiplied by its factor."""
+    change = {place: float(factor) for group, factor in zip(groups, factors) for place in group}
+    elements = [e if not any((i, j) in change for j in range(len(e.params))) else e.model_copy(update={"params": [
+        p.model_copy(update={"value": p.value * change.get((i, j), 1.0)}) for j, p in enumerate(e.params)]})
+        for i, e in enumerate(facts.circuit.elements)]
+    return facts.model_copy(update={"circuit": facts.circuit.model_copy(update={"elements": elements})})
 
 
-def optimize(facts: DeviceFacts, goals: Sequence[Goal], only: Sequence[str] | None = None, span: float = 10,
-             rounds: int = 40, steps: int = 25, **loss) -> Fit:
-    """`only`: names of the elements that may change. A value stays within a factor of `span` of the start.
-    `loss`: line_q, coil_q, capacitor_q of `s_parameters`."""
-    problem, groups = Problem(facts, goals, **loss), ties(facts, only)
-    if not groups:
-        raise ValueError("there is nothing to change in this circuit")
-    limit = np.log(span)
-    x = best = np.zeros(len(groups))
-    top = problem.margin(facts)
-
-    def residual(x, target):
-        return np.minimum(problem.excess(apply(facts, groups, np.exp(x))) - target * problem.weight, 0)
-
-    def solve(x, target):
-        damping, r = 1e-2, residual(x, target)
-        for _ in range(steps):
-            if not r.any():
+def _solve(residual: Callable, x: np.ndarray, lower, upper, steps: int) -> np.ndarray:
+    """Levenberg-Marquardt within limits: makes the squares of the residual small."""
+    damping, r = 1e-2, residual(x)
+    for _ in range(steps):
+        if not r.any():
+            break
+        jac = np.stack([(residual(x + d) - r) / 1e-5 for d in 1e-5 * np.eye(len(x))], axis=1)
+        normal, slope = jac.T @ jac, jac.T @ r
+        for _ in range(8):
+            move = np.linalg.solve(normal + damping * (np.diag(np.diag(normal)) + 1e-9 * np.eye(len(x))), -slope)
+            y = np.clip(x + np.clip(move, -0.3, 0.3), lower, upper)
+            new = residual(y)
+            if new @ new < r @ r:
+                gain = 1 - (new @ new) / (r @ r)
+                x, r, damping = y, new, damping / 5
                 break
-            jac = np.stack([(residual(x + d, target) - r) / 1e-5 for d in 1e-5 * np.eye(len(x))], axis=1)
-            normal, slope = jac.T @ jac, jac.T @ r
-            for _ in range(8):
-                move = np.linalg.solve(normal + damping * (np.diag(np.diag(normal)) + 1e-9 * np.eye(len(x))), -slope)
-                y = np.clip(x + np.clip(move, -0.3, 0.3), -limit, limit)
-                new = residual(y, target)
-                if new @ new < r @ r:
-                    gain = 1 - (new @ new) / (r @ r)
-                    x, r, damping = y, new, damping / 5
-                    break
-                damping *= 5
-            else:
-                break
-            if gain < 1e-6:
-                break
-        return x
+            damping *= 5
+        else:
+            break
+        if gain < 1e-6:
+            break
+    return x
 
+
+def _climb(problem: Problem, at: Callable, start: np.ndarray, lower, upper, rounds: int, steps: int):
+    """The best point and its margin; `at(x)` is the circuit at a point."""
+    best = np.clip(start, lower, upper)
+    top = problem.margin(at(best))
     # aim a little above the best margin; a miss still shows a better point or halves the aim
     ahead = max(1.0, -top)
     for _ in range(rounds):
-        x = solve(best, top + ahead)
-        margin = problem.margin(apply(facts, groups, np.exp(x)))
+        x = _solve(lambda x: np.minimum(problem.excess(at(x)) - (top + ahead) * problem.weight, 0), best, lower, upper, steps)
+        margin = problem.margin(at(x))
         if margin > top + 1e-4:
             best, reached, top = x, margin >= top + 0.9 * ahead, margin
             ahead *= 1.5 if reached else 0.7
@@ -130,22 +129,182 @@ def optimize(facts: DeviceFacts, goals: Sequence[Goal], only: Sequence[str] | No
             ahead *= 0.3
         if ahead < 1e-3:
             break
-    out = apply(facts, groups, np.exp(best))
-    changed = {}
+    return best, top
+
+
+def _room(facts: DeviceFacts, groups, span: float, limits: Mapping[str, tuple[float, float]] | None):
+    """How far the logarithm of every group may move."""
+    if not groups:
+        raise ValueError("there is nothing to change in this circuit")
+    lower, upper = np.full(len(groups), -np.log(span)), np.full(len(groups), np.log(span))
+    for k, group in enumerate(groups):
+        p = facts.circuit.elements[group[0][0]].params[group[0][1]]
+        if limits and p.name in limits:
+            low, high = np.log(np.array(limits[p.name]) / abs(p.value))
+            # limits of what can be made are stronger than the span
+            lower[k], upper[k] = np.clip(lower[k], low, high), np.clip(upper[k], low, high)
+    return lower, upper
+
+
+def _fit(facts: DeviceFacts, groups, x, margin: float) -> Fit:
+    out, changed = apply(facts, groups, np.exp(x)), {}
     for group in groups:
         for i, j in group:
-            e, new = facts.circuit.elements[i], out.circuit.elements[i].params[j].value
-            changed[f"{e.name}.{e.params[j].name}"] = (e.params[j].value, new)
-    return Fit(out, top, changed)
+            e = facts.circuit.elements[i]
+            changed[f"{e.name}.{e.params[j].name}"] = (e.params[j].value, out.circuit.elements[i].params[j].value)
+    return Fit(out, margin, changed)
 
 
-def yield_(facts: DeviceFacts, goals: Sequence[Goal], tolerance: dict[str, float], count: int = 300, seed: int = 0,
+def optimize(facts: DeviceFacts, goals: Sequence[Goal], only: Sequence[str] | None = None, span: float = 10,
+             limits: Mapping[str, tuple[float, float]] | None = None, rounds: int = 40, steps: int = 25, **loss) -> Fit:
+    """`only`: names of the elements that may change. A value stays within a factor of `span` of the start.
+    `limits`: "L", "C", "z0", "deg" -> the smallest and the largest value that can be made.
+    `loss`: line_q, coil_q, capacitor_q of `s_parameters`."""
+    problem, groups = Problem(facts, goals, **loss), ties(facts, only)
+    lower, upper = _room(facts, groups, span, limits)
+    x, margin = _climb(problem, lambda x: apply(facts, groups, np.exp(x)), np.zeros(len(groups)), lower, upper, rounds, steps)
+    return _fit(facts, groups, x, margin)
+
+
+def _parts(facts: DeviceFacts, tolerance: Mapping[str, float]):
+    places = [([(i, j)], tolerance[p.name]) for i, e in enumerate(facts.circuit.elements)
+              for j, p in enumerate(e.params) if tolerance.get(p.name)]
+    if not places:
+        raise ValueError("the tolerance concerns no element of this circuit")
+    return [g for g, _ in places], np.array([t for _, t in places])
+
+
+def yield_(facts: DeviceFacts, goals: Sequence[Goal], tolerance: Mapping[str, float], count: int = 300, seed: int = 0,
            **loss) -> tuple[float, np.ndarray]:
     """Share of filters that meet the mask, and the margin of each, if every part is off on its own.
     `tolerance`: "L", "C", "z0", "deg", "R" -> largest relative deviation, all deviations equally likely."""
-    problem, rng = Problem(facts, goals, **loss), np.random.default_rng(seed)
-    places = [([(i, j)], tolerance[p.name]) for i, e in enumerate(facts.circuit.elements)
-              for j, p in enumerate(e.params) if tolerance.get(p.name)]
-    groups, limits = [g for g, _ in places], np.array([t for _, t in places])
+    problem, rng, (groups, limits) = Problem(facts, goals, **loss), np.random.default_rng(seed), _parts(facts, tolerance)
     margins = np.array([problem.margin(apply(facts, groups, 1 + limits * rng.uniform(-1, 1, len(groups)))) for _ in range(count)])
+    return float((margins >= 0).mean()), margins
+
+
+def centre(facts: DeviceFacts, goals: Sequence[Goal], tolerance: Mapping[str, float], only: Sequence[str] | None = None,
+           span: float = 10, limits: Mapping[str, tuple[float, float]] | None = None, count: int = 200, seed: int = 1,
+           steps: int = 12, **loss) -> Fit:
+    """Moves the values so that more filters with these tolerances meet the mask; the margin of the exact values may
+    become smaller. Start from the result of `optimize`. The same `count` random filters are tried at every point. Their
+    S-parameters are taken linear in the deviations; which point is the best is decided by the full calculation. Check
+    the result with `yield_` and another seed."""
+    problem, groups, (parts, size) = Problem(facts, goals, **loss), ties(facts, only), _parts(facts, tolerance)
+    lower, upper = _room(facts, groups, span, limits)
+    u = np.random.default_rng(seed).uniform(-1, 1, (count, len(parts)))
+    small = 1e-3 * np.diag(size)
+
+    def shortfall(x) -> np.ndarray:
+        """Of every random filter at every point of the mask, dB, zero where the goal is met."""
+        here = apply(facts, groups, np.exp(x))
+        exact = np.array(s_parameters(here, problem.freq, **problem.losses))
+        slope = np.array([s_parameters(apply(here, parts, 1 + d), problem.freq, **problem.losses) for d in small]) - exact
+        s = exact + 1e3 * np.tensordot(u, slope, 1)
+        return np.minimum(problem.excess_of(s[:, 0], s[:, 1]), 0)
+
+    def share(x) -> float:
+        return yield_(apply(facts, groups, np.exp(x)), goals, tolerance, count, seed, **loss)[0]
+
+    x = best = np.clip(np.zeros(len(groups)), lower, upper)
+    top = share(best)
+    # first all shortfalls count by their size, then more and more only whether there is one: filters that are far off
+    # are given up in favour of those that nearly pass
+    for scale in (np.inf, 2.0, 1.0, 0.5):
+        def residual(x):
+            e = shortfall(x)
+            if np.isinf(scale):
+                return e.ravel()
+            return np.sqrt(-np.expm1(-(e**2).sum(axis=1) / scale**2 / 4))
+        x = _solve(residual, x, lower, upper, steps)
+        now = share(x)
+        if now > top:
+            best, top = x, now
+    return _fit(facts, groups, best, problem.margin(apply(facts, groups, np.exp(best))))
+
+
+class Sizes:
+    """The circuit of a printed filter near given sizes. `build` turns sizes into a circuit and may be slow. Between its
+    calls every value of the circuit is a power function of the sizes."""
+
+    def __init__(self, build: Callable[[dict[str, float]], DeviceFacts], sizes: Mapping[str, float], threads: int = 4):
+        if min(sizes.values()) <= 0:
+            raise ValueError("sizes must be positive")
+        self.build, self.names = build, list(sizes)
+        self.x, self.facts = np.log(list(sizes.values())), build(dict(sizes))
+        moves = 1e-3 * np.eye(len(self.names))
+        with ThreadPoolExecutor(threads) as pool:
+            around = list(pool.map(lambda d: self._ratio(self._built(self.x + d)), moves))
+        self.slope = np.array(around).T / 1e-3
+
+    def sizes(self, x) -> dict[str, float]:
+        return dict(zip(self.names, map(float, np.exp(x))))
+
+    def _built(self, x) -> DeviceFacts:
+        return self.build(self.sizes(x))
+
+    def _ratio(self, other: DeviceFacts) -> np.ndarray:
+        old, new = ([(e.name, p.name, p.value) for e in f.circuit.elements for p in e.params] for f in (self.facts, other))
+        if [v[:2] for v in old] != [v[:2] for v in new]:
+            raise ValueError("the elements of the circuit must not depend on the sizes")
+        return np.array([np.log(b[2] / a[2]) if a[2] and a[2] * b[2] > 0 else 0.0 for a, b in zip(old, new)])
+
+    def at(self, x) -> DeviceFacts:
+        factors = iter(np.exp(self.slope @ (np.asarray(x) - self.x)))
+        elements = [e.model_copy(update={"params": [p.model_copy(update={"value": p.value * float(next(factors))})
+                                                    for p in e.params]}) for e in self.facts.circuit.elements]
+        return self.facts.model_copy(update={"circuit": self.facts.circuit.model_copy(update={"elements": elements})})
+
+    def learn(self, x) -> DeviceFacts:
+        """Exact circuit at `x`; the slope is corrected so that it leads there (Broyden)."""
+        exact, d = self._built(x), x - self.x
+        if d @ d:
+            self.slope = self.slope + np.outer(self._ratio(exact) - self.slope @ d, d) / (d @ d)
+        return exact
+
+    def move(self, x, exact: DeviceFacts) -> None:
+        self.x, self.facts = x, exact
+
+
+def optimize_sizes(model: Sizes, goals: Sequence[Goal], limits: Mapping[str, tuple[float, float]] | None = None,
+                   only: Sequence[str] | None = None, trust: float = 0.1, rounds: int = 8, **loss) -> Fit:
+    """`limits`: name of a size -> the smallest and the largest that can be made. `only`: the sizes that may change.
+    `trust`: largest relative step before the next exact calculation. `model` moves to the best sizes."""
+    problem, start = Problem(model.facts, goals, **loss), model.x
+    free = np.array([only is None or n in only for n in model.names])
+    if not free.any():
+        raise ValueError("there is no such size")
+    bounds = np.log([(limits or {}).get(n, (1e-12, 1e12)) for n in model.names]).T
+    outside = [n for n, x, low, high, f in zip(model.names, model.x, *bounds, free) if f and not low - 1e-9 <= x <= high + 1e-9]
+    if outside:
+        raise ValueError(f"outside the limits at the start: {', '.join(outside)}")
+    top = problem.margin(model.facts)
+    for _ in range(rounds):
+        lower = np.where(free, np.maximum(model.x - trust, bounds[0]), model.x)
+        upper = np.where(free, np.minimum(model.x + trust, bounds[1]), model.x)
+        x, hoped = _climb(problem, model.at, model.x, lower, upper, 25, 15)
+        if hoped < top + 0.02:
+            break
+        exact = model.learn(x)
+        margin = problem.margin(exact)
+        gained = (margin - top) / (hoped - top)
+        if gained > 0:
+            top = margin
+            model.move(x, exact)
+        trust *= 1.5 if gained > 0.7 else 1 if gained > 0.2 else 0.4
+    before, after = np.exp(start), model.sizes(model.x)
+    return Fit(model.facts, top, {n: (float(b), after[n]) for n, b in zip(model.names, before)})
+
+
+def yield_of_sizes(model: Sizes, goals: Sequence[Goal], tolerance: Mapping[str, float], count: int = 300, seed: int = 0,
+                   **loss) -> tuple[float, np.ndarray]:
+    """As `yield_`, but `tolerance` is the largest deviation of a size in its own unit, metres as a rule. The height and
+    the permittivity of the substrate can be sizes too. Uses the local model, so there is no slow calculation."""
+    problem, rng = Problem(model.facts, goals, **loss), np.random.default_rng(seed)
+    if unknown := set(tolerance) - set(model.names):
+        raise ValueError(f"no such size: {', '.join(sorted(unknown))}")
+    largest, value = np.array([tolerance.get(n, 0.0) for n in model.names]), np.exp(model.x)
+    if np.any(largest >= value):
+        raise ValueError("a tolerance is larger than the size")
+    margins = np.array([problem.margin(model.at(np.log(value + largest * rng.uniform(-1, 1, value.size)))) for _ in range(count)])
     return float((margins >= 0).mean()), margins
