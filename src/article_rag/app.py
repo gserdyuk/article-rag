@@ -147,14 +147,15 @@ def show_card(card, theme: str) -> None:
         st.warning(plain(f"Error in the article: {c.field} = {c.stated:g}, correct is {c.actual:g}. {c.reason}"))
     result = charts.response(f)
     if result:
-        data, band, source = result
-        st.markdown(f"**Calculated response** ({source}). The grey area is the passband stated in the article.")
-        st.altair_chart(charts.response_chart(data, band, theme), width="stretch")
-        if data["S21, dB"].min() <= -80:
+        grey = "stated in the article" if result.stated else "found on this curve at −3 dB, the article does not state it"
+        st.markdown(f"**Calculated response** ({result.source}). The grey area is the "
+                    f"{'stopband' if result.stated and f.response == 'bandstop' else 'passband'} {grey}.")
+        st.altair_chart(charts.response_chart(result, theme), width="stretch")
+        if result.data["S21, dB"].min() <= -80:
             st.caption("Values below −80 dB are shown as −80 dB.")
     else:
-        st.info("The response cannot be calculated: the card has no full circuit with values and no coupling matrix, "
-                "or it does not say at which frequencies the filter works.")
+        st.info("The response cannot be calculated: the card has no full circuit with values, "
+                "and no coupling matrix with a stated band.")
     if f.results:
         st.markdown("**Results from the article**")
         st.dataframe(pd.DataFrame([{

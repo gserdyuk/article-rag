@@ -156,6 +156,8 @@ claude mcp add --scope user article-rag -- C:/path/to/article-rag/.venv/Scripts/
 ```
 
 - `search_articles` returns whole sections with the title, the page and the link; `read_section` reads further.
+- `find_filters` finds filters by type, technology, frequency, bandwidth, loss and order; `filter_card` gives the whole card,
+  `filter_response` calculates S11 and S21 from its circuit, with losses if asked.
 - No API key is needed: the search runs on this computer, and Claude Code itself translates the question to English.
 - The texts found go to Claude, so internal files are not available there, and no option opens them.
 - The quotes are not checked by a program, unlike in `answer`.
@@ -179,6 +181,7 @@ source (article, book, thesis) → file → section (tree) → element → chunk
 - Cards are kept in a separate private repository, set by `ARTICLE_RAG_CARDS` in `.env`; [cards](cards) has two examples.
 - `scripts/extract_cards.py` fills cards from articles with Claude, one by one or as a batch for half the price. It costs money.
 - `scripts/read_schematics.py` reads the circuits of the cards from the figures of an article with Claude. It costs money too.
+- `scripts/optimize_card.py` fits the circuit of a card to a mask and estimates the yield for given tolerances.
 - `scripts/simulate_hplane.py` calculates waveguide filters from their cards. It needs the simulator library
   `on-simulators`, which is private too; everything else works without it.
 - `circuit.py` calculates S11 and S21 of a circuit of L, C, R, transmission lines, stubs and coupled lines. `planar.py` builds such a

@@ -2,13 +2,14 @@
 from collections import Counter
 from collections.abc import Iterable
 from pathlib import Path
+from typing import NamedTuple
 
 import altair as alt
 import numpy as np
 import pandas as pd
 
 from ..cards import Card
-from ..circuit import port_ohm, s21
+from ..circuit import LINES, port_ohm, s21
 from .filters import FilterFacts, coupling_s, loss_db
 
 # The first word that occurs in the technology or layout decides. The order matters: "CPW" before "microstrip".
@@ -88,37 +89,97 @@ def _band(facts: FilterFacts) -> tuple[float, float] | None:
     return (centre, width) if centre and width else None
 
 
-def response(facts: FilterFacts, points: int = 801) -> tuple[pd.DataFrame, tuple[float, float], str] | None:
-    """Calculated |S21| in dB, the stated band edges in GHz and what it was calculated from.
-    None if the card has not enough data."""
-    band = _band(facts)
-    edge = next((v.value for v in (*facts.results, *facts.requirements) if v.quantity == "cutoff_frequency"), None)
-    if band:
-        centre, width = band
-        f = np.linspace(max(centre - 2 * width, centre / 100), centre + 2 * width, points)
-    elif edge and facts.response in ("lowpass", "highpass") and facts.circuit.completeness == "full":
-        f = np.linspace(edge / 100, 3 * edge, points)
-        centre, width = (edge / 2, edge) if facts.response == "lowpass" else (2 * edge, 2 * edge)
+class Response(NamedTuple):
+    data: pd.DataFrame  # columns `axis` and "S21, dB"
+    bands: list[tuple[float, float]]  # pass bands in the units of the axis
+    stated: bool  # the bands are from the article, otherwise from the calculated curve at -3 dB
+    source: str
+    axis: str
+    unit: float  # hertz in one unit of the axis
+
+
+def _scale(facts: FilterFacts) -> tuple[float, str]:
+    """Hertz in one unit of the axis, and its name. Prototypes for 1 ohm have no real frequency."""
+    lines = [e["f"] for e in facts.circuit.elements if e.kind in LINES and e.kind != "coupled_strips"]
+    if lines and max(lines) <= 1:
+        return lines[0], "f / f0"
+    if all(p.ohm == 1 for p in facts.ports if p.name in ("in", "out")):
+        return 1 / (2 * np.pi), "angular frequency of the prototype"
+    return 1e9, "frequency, GHz"
+
+
+def _found_bands(facts: FilterFacts) -> tuple[np.ndarray, list[tuple[float, float]]] | None:
+    """Frequencies worth showing and the pass bands, found on the calculated curve: within 3 dB of its maximum."""
+    parts = facts.circuit.elements
+    lines = [e["f"] for e in parts if e.kind in LINES and e.kind != "coupled_strips"]
+    if lines:  # the response repeats itself: one period is enough
+        f = np.linspace(0.005, 1.995, 8001) * lines[0]
     else:
+        coils, capacitors = ([abs(e[k]) for e in parts if e.kind == k] for k in "LC")
+        if not (coils and capacitors):
+            return None
+        middle = 1 / (2 * np.pi * np.sqrt(np.median(coils) * np.median(capacitors)))
+        f = np.geomspace(middle / 30, middle * 30, 12001)
+    level = -loss_db(s21(facts, f))
+    inside = level > level.max() - 3.0103
+    if inside.all():
         return None
+    starts = [k for k in np.flatnonzero(inside) if k == 0 or not inside[k - 1]]
+    ends = [k for k in np.flatnonzero(inside) if k == len(f) - 1 or not inside[k + 1]]
+    if facts.response == "lowpass" and inside[0]:  # it may pass again far above its band
+        starts, ends = starts[:1], ends[:1]
+    elif facts.response == "highpass" and inside[-1]:
+        starts, ends = starts[-1:], ends[-1:]
+    edges = [f[k] for k in (*starts, *ends) if 0 < k < len(f) - 1]
+    low, high = min(edges), max(edges)
+    if starts[0] == 0 and ends[-1] == len(f) - 1:  # a stop band
+        show = max(low - 2 * (high - low), low / 100), high + 2 * (high - low)
+    elif starts[0] == 0:
+        show = high / 100, 3 * high
+    elif ends[-1] == len(f) - 1:
+        show = low / 100, 3 * low
+    else:
+        show = max(low - 1.5 * (high - low), low / 100), high + 1.5 * (high - low)
+    if lines:
+        show = max(show[0], f[0]), min(show[1], f[-1])
+    bands = [(0.0 if a == 0 else max(f[a], show[0]), min(f[b], show[1])) for a, b in zip(starts, ends)]
+    return show, bands
+
+
+def response(facts: FilterFacts, points: int = 801) -> Response | None:
+    """Calculated |S21| around the pass band. None if the card has not enough data."""
     ports = {p.name: p for p in facts.ports}
-    if facts.circuit.completeness == "full" and {"in", "out"} <= ports.keys():
-        try:
+    whole = facts.circuit.completeness == "full" and {"in", "out"} <= ports.keys()
+    if not whole and not (facts.couplings and facts.order):
+        return None
+    try:
+        band = _band(facts)
+        edge = next((v.value for v in (*facts.results, *facts.requirements) if v.quantity == "cutoff_frequency"), None)
+        unit, axis = _scale(facts) if whole else (1e9, "frequency, GHz")
+        if band and unit == 1e9 and not (whole and facts.response == "multiband"):  # one stated band does not describe two
+            centre, width = band
+            show, bands = (max(centre - 2 * width, centre / 100), centre + 2 * width), [(centre - width / 2, centre + width / 2)]
+        elif edge and unit == 1e9 and facts.response == "lowpass":
+            show, bands = (edge / 100, 3 * edge), [(0, edge)]
+        elif edge and unit == 1e9 and facts.response == "highpass":
+            show, bands = (edge / 100, 3 * edge), [(edge, 3 * edge)]
+        elif whole and (found := _found_bands(facts)):
+            show, bands = found
+            band = edge = None
+        else:
+            return None
+        f = np.linspace(*show, points)
+        if whole:
             s, source = s21(facts, f), "circuit of the card, lossless"
             if not (ports["in"].ohm and ports["out"].ohm):
                 source += "; the article states no port impedance, taken "
                 source += " and ".join(f"{x:g}" for x in sorted({port_ohm(ports["in"]), port_ohm(ports["out"])})) + " Ω"
-        except ValueError:  # an element or a port that the calculation does not know
-            return None
-    elif facts.couplings and facts.order:
-        try:
+        else:
             s, source = coupling_s(facts.couplings, facts.order, centre, width, f)[1], "coupling matrix, lossless"
-        except ValueError:  # an unknown resonator name
-            return None
-    else:
+    except ValueError:  # an element, a port or a resonator name that the calculation does not know
         return None
-    table = pd.DataFrame({"frequency, GHz": f / 1e9, "S21, dB": np.maximum(-loss_db(s), -80)})
-    return table, ((centre - width / 2) / 1e9, (centre + width / 2) / 1e9), source
+    table = pd.DataFrame({axis: f / unit, "S21, dB": np.maximum(-loss_db(s), -80)})
+    return Response(table, [(a / unit, b / unit) for a, b in bands], bool(band or edge), source, axis, unit)
 
 
 def touchstone(path: Path) -> pd.DataFrame:
@@ -167,14 +228,14 @@ def families_chart(data: pd.DataFrame, theme: str = "light") -> alt.LayerChart:
         height=40 * len(data) + 40)
 
 
-def response_chart(data: pd.DataFrame, band: tuple[float, float], theme: str = "light") -> alt.LayerChart:
-    x = alt.X("frequency, GHz:Q", title="Frequency, GHz", scale=alt.Scale(zero=False, nice=False))
-    tips = [alt.Tooltip("frequency, GHz:Q", format=".4g"), alt.Tooltip("S21, dB:Q", format=".2f")]
-    area = alt.Chart(pd.DataFrame({"from": [band[0]], "to": [band[1]]})).mark_rect(
+def response_chart(r: Response, theme: str = "light") -> alt.LayerChart:
+    x = alt.X(f"{r.axis}:Q", title=r.axis[0].upper() + r.axis[1:] if len(r.axis) > 6 else r.axis, scale=alt.Scale(zero=False, nice=False))
+    tips = [alt.Tooltip(f"{r.axis}:Q", format=".4g"), alt.Tooltip("S21, dB:Q", format=".2f")]
+    area = alt.Chart(pd.DataFrame(r.bands, columns=["from", "to"])).mark_rect(
         opacity=0.18, color="#8a8a8a").encode(x="from:Q", x2="to:Q")
-    base = alt.Chart(data).encode(x=x)
+    base = alt.Chart(r.data).encode(x=x)
     line = base.mark_line(color=HUES[theme][0], strokeWidth=2).encode(y=alt.Y("S21, dB:Q", title="S21, dB"))
-    near = alt.selection_point(nearest=True, on="pointerover", fields=["frequency, GHz"], empty=False, clear="pointerout")
+    near = alt.selection_point(nearest=True, on="pointerover", fields=[r.axis], empty=False, clear="pointerout")
     hover = base.mark_rule(color="#8a8a8a").encode(
         opacity=alt.condition(near, alt.value(0.8), alt.value(0)), tooltip=tips).add_params(near)
     return (area + line + hover).properties(height=340)

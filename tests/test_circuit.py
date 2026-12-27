@@ -160,3 +160,12 @@ def test_part_that_floats_behind_transformers():
              part("T2", "transformer", ["q", "m", "z", "0"], n=1)]
     direct = device(part("L1", "L", ["a", "z"], L=5e-9))
     assert np.allclose(s_parameters(device(*parts), F), s_parameters(direct, F), atol=1e-6)
+
+
+def test_loss_of_coils_and_capacitors():
+    parts = [part("L1", "L", ["a", "z"], L=5e-9), part("C1", "C", ["z", "0"], C=2e-12)]
+    w = 2 * np.pi * F
+    a, b, c, d = chain([np.array([[np.ones_like(F), w * 5e-9 * (1j + 1 / 40)], [0 * F, np.ones_like(F)]]).transpose(2, 0, 1),
+                        shunt_abcd(w * 2e-12 * (1j + 1 / 200))])
+    got = s_parameters(device(*parts), F, coil_q=40, capacitor_q=200)[1]
+    assert np.allclose(got, 2 / (a + b / 50 + c * 50 + d))

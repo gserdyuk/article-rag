@@ -49,10 +49,12 @@ def s21(facts: DeviceFacts, freq_hz, source: str = "in", load: str = "out",
 
 
 def s_parameters(facts: DeviceFacts, freq_hz, source: str = "in", load: str = "out",
-                 line_q: float | Callable[[np.ndarray], np.ndarray] | None = None) -> tuple[np.ndarray, np.ndarray]:
+                 line_q: float | Callable[[np.ndarray], np.ndarray] | None = None, *,
+                 coil_q: float | None = None, capacitor_q: float | None = None) -> tuple[np.ndarray, np.ndarray]:
     """(S11, S21). L, C, R, ideal transformers, transmission lines, stubs and coupled lines between any nodes.
     A port without a stated impedance gets the usual one, see `port_ohm`. All other signal ports are terminated. Without `line_q`
     the lines have no loss; `line_q` is their unloaded quality factor, a number or a function of frequency.
+    `coil_q` and `capacitor_q` are the same for coils and capacitors, constant over frequency.
     The electrical length grows in proportion to frequency."""
     circuit, ports = facts.circuit, {p.name: p for p in facts.ports}
     if circuit.completeness != "full":
@@ -113,9 +115,9 @@ def s_parameters(facts: DeviceFacts, freq_hz, source: str = "in", load: str = "o
     row = len(names)
     for e in circuit.elements:
         if e.kind == "L":
-            add(*e.nodes, 1 / (1j * w * e["L"]))
+            add(*e.nodes, 1 / (1j * w * e["L"] + (w * abs(e["L"]) / coil_q if coil_q else 0)))
         elif e.kind == "C":
-            add(*e.nodes, 1j * w * e["C"])
+            add(*e.nodes, 1j * w * e["C"] + (w * abs(e["C"]) / capacitor_q if capacitor_q else 0))
         elif e.kind == "R":
             add(*e.nodes, 1 / e["R"])
         elif e.kind in LINES:

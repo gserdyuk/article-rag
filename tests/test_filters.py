@@ -87,10 +87,10 @@ def test_response_says_that_the_port_impedance_is_assumed():
                         ports=[Port(name="in", node="a"), Port(name="out", node="b")],
                         results=[FilterResult(quantity=q, value=v, unit="Hz", basis="simulated")
                                  for q, v in (("center_frequency", 2e9), ("bandwidth", 1e8))])
-    assert response(facts)[2].endswith("taken 50 Ω")
+    assert response(facts).source.endswith("taken 50 Ω")
     for p in facts.ports:
         p.ohm = 75
-    assert "taken" not in response(facts)[2]
+    assert "taken" not in response(facts).source
 
 
 def test_low_pass_response_is_drawn_from_its_cutoff():
@@ -102,6 +102,28 @@ def test_low_pass_response_is_drawn_from_its_cutoff():
     facts = FilterFacts(name="x", response="lowpass", circuit=Circuit(completeness="full", elements=parts),
                         ports=[Port(name="in", node="a"), Port(name="out", node="b")],
                         results=[FilterResult(quantity="cutoff_frequency", value=1e9, unit="Hz", basis="calculated")])
-    data, band, _ = response(facts)
-    assert band == (0, 1) and data["frequency, GHz"].max() == 3
+    data, bands, stated, *_ = response(facts)
+    assert stated and bands == [(0, 1)] and data["frequency, GHz"].max() == 3
     assert np.interp(1, data["frequency, GHz"], data["S21, dB"]) == pytest.approx(-3.01, abs=0.01)
+
+
+def test_bands_are_found_on_the_curve_when_they_are_not_stated():
+    from article_rag.device import Circuit, Element, Param, Port
+    from article_rag.profiles.filter_charts import response
+    from article_rag.profiles.filters import FilterFacts
+
+    def circuit(ohm, *parts):
+        elements = [Element(name=f"{kind}{n}", kind=kind, nodes=nodes, params=[Param(name=kind, value=v)])
+                    for n, (kind, nodes, v) in enumerate(parts)]
+        return response(FilterFacts(name="x", circuit=Circuit(completeness="full", elements=elements),
+                                    ports=[Port(name="in", node="a", ohm=ohm), Port(name="out", node="b", ohm=ohm)]))
+    low = circuit(1, ("C", ["a", "0"], 1), ("L", ["a", "b"], 2), ("C", ["b", "0"], 1))  # Butterworth, 1 rad/s
+    assert low.axis.startswith("angular") and not low.stated and low.bands[0] == pytest.approx((0, 1), abs=2e-3)
+    high = circuit(1, ("L", ["a", "0"], 1), ("C", ["a", "b"], 0.5), ("L", ["b", "0"], 1))
+    assert high.bands[0] == pytest.approx((1, 3), abs=2e-3)
+    q = 20  # a series resonator between 1 ohm ports: 3 dB bandwidth is 1 / q
+    band = circuit(1, ("L", ["a", "m"], 2 * q), ("C", ["m", "b"], 1 / (2 * q)))
+    a, b = band.bands[0]
+    assert b - a == pytest.approx(1 / q, rel=0.03) and a * b == pytest.approx(1, abs=2e-3)
+    stop = circuit(1, ("L", ["a", "b"], 1 / q), ("C", ["a", "b"], q))
+    assert len(stop.bands) == 2 and stop.bands[0][0] == 0

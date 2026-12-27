@@ -89,14 +89,14 @@ def test_loss_is_paired_with_the_bandwidth_of_the_same_state():
 
 def test_response_comes_from_the_circuit_or_the_couplings():
     loaded = cards.load(ROOT / "cards")
-    data, band, source = charts.response(loaded["arxiv:2606.29790#1"].facts)
+    data, bands, _, source, *_ = charts.response(loaded["arxiv:2606.29790#1"].facts)
     middle = data[data["frequency, GHz"].between(135, 165)]["S21, dB"]
-    assert "circuit" in source and middle.min() > -0.5 and band == pytest.approx((127.5, 172.5))
+    assert "circuit" in source and middle.min() > -0.5 and bands[0] == pytest.approx((127.5, 172.5))
     assert charts.response(loaded["arxiv:2110.04118#1"].facts) is None
     want = [FilterRequirement(quantity="center_frequency", value=1e9, unit="Hz"),
             FilterRequirement(quantity="bandwidth", value=1e7, unit="Hz")]
     one = [Coupling(a="S", b="1", value=1), Coupling(a="1", b="L", value=1)]
-    data, _, source = charts.response(card(order=1, couplings=one, requirements=want).facts)
+    data, _, _, source, *_ = charts.response(card(order=1, couplings=one, requirements=want).facts)
     assert "matrix" in source and data["S21, dB"].max() == pytest.approx(0, abs=1e-6)
     bad = [Coupling(a="S", b="7", value=1)]
     assert charts.response(card(order=1, couplings=bad, requirements=want).facts) is None
