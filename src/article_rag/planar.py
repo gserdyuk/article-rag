@@ -10,10 +10,11 @@ from .device import Circuit, DeviceFacts, Element, Param, Port
 from .simulators import load
 
 
-def element(name: str, kind: str, nodes: list[str], line, length: float, f0: float) -> Element:
+def element(name: str, kind: str, nodes: list[str], line, length: float, f0: float, n: int = 40) -> Element:
     """A line, a stub or a pair of coupled lines; `line` is planar.Line, all sizes in metres. The impedances and
-    the electrical length are those at `f0`."""
-    modes = load("planar").modes(line, f0)
+    the electrical length are those at `f0`. `n`: panels on the width; 16 differ from 40 by less than 0.1 % and take
+    a fiftieth of the time."""
+    modes = load("planar").modes(line, f0, n)
     if (kind == "coupled_lines") != ("even" in modes):
         raise ValueError(f"{name}: only coupled_lines need a gap")
     if kind == "coupled_lines":
@@ -54,9 +55,9 @@ def edge_coupled(sections: Sequence[tuple[object, float]], f0: float, ohm: float
         Port(name="in", ohm=ohm, node="n0"), Port(name="out", ohm=ohm, node=f"n{len(sections)}")])
 
 
-def quality(line, freq_hz) -> np.ndarray:
+def quality(line, freq_hz, n: int = 40) -> np.ndarray:
     """Unloaded quality factor for `line_q` of circuit.s21; for a pair the mean loss of both modes."""
-    modes = load("planar").modes(line, freq_hz).values()
+    modes = load("planar").modes(line, freq_hz, n).values()
     return len(modes) / sum(1 / m.q for m in modes)
 
 
