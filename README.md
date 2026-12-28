@@ -199,3 +199,5 @@ source (article, book, thesis) → file → section (tree) → element → chunk
 - PyMuPDF is under the AGPL: keep it in mind before making a closed product of this.
 
 The work plan is in [BACKLOG.md](BACKLOG.md), in Russian.
+
+Licence of this code: [Apache-2.0](LICENSE); the packages it uses have their own, see above for PyMuPDF.
