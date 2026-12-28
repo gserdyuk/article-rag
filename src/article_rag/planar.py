@@ -34,9 +34,10 @@ def via(name: str, node: str, h: float, d: float) -> Element:
                    params=[Param(name="L", value=load("planar").via_inductance(h, d))])
 
 
-def open_end(name: str, node: str, neighbour: str, line) -> list[Element]:
-    """Capacitances of the open end of one strip of a pair: to the ground and to the other strip."""
-    end = load("planar").open_end(line)
+def open_end(name: str, node: str, neighbour: str, line, n: int = 12) -> list[Element]:
+    """Capacitances of the open end of one strip of a pair: to the ground and to the other strip. `n`: fineness; 6 is about
+    6 % lower than 12 and seven times faster."""
+    end = load("planar").open_end(line, n)
     return [Element(name=f"{name}{suffix}", kind="C", nodes=[node, to], params=[Param(name="C", value=value)])
             for suffix, to, value in (("g", "0", end.ground), ("m", neighbour, end.mutual)) if value > 0]
 
@@ -90,10 +91,10 @@ def _between(name: str, a: str, b: str, first: float, second: float, capacitance
     return parts
 
 
-def step(name: str, a: str, b: str, line, other_w: float) -> list[Element]:
-    """A step in width between node `a` on a strip like `line` and node `b` on a strip `other_w` wide."""
+def step(name: str, a: str, b: str, line, other_w: float, n: int = 12) -> list[Element]:
+    """A step in width between node `a` on a strip like `line` and node `b` on a strip `other_w` wide. `n`: fineness."""
     planar = load("planar")
-    joint = planar.step(line, other_w)
+    joint = planar.step(line, other_w, n)
     # each side gets a part of the inductance, in proportion to that of its line
     own, other = (float(m.z0[0] * np.sqrt(m.er_eff[0])) for m in (
         planar.modes(replace(line, w=w, tan_d=0.0, sigma=None), 1e6)["single"] for w in (line.w, other_w)))
