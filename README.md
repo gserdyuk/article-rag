@@ -184,9 +184,10 @@ source (article, book, thesis) → file → section (tree) → element → chunk
 - Optimization of circuits and search for new ones are in a separate private repository, `on-synthesis`. It uses `device.py` and
   `circuit.py` from here; nothing here depends on it.
 - `scripts/simulate_hplane.py` calculates waveguide filters from their cards. It needs the simulator library
-  [`on-simulators`](https://github.com/gserdyuk/on-simulators), a public repository; everything else works without it.
-- `circuit.py` calculates S11 and S21 of a circuit of L, C, R, transmission lines, stubs and coupled lines. `planar.py` builds such a
-  circuit from the sizes of a microstrip or stripline filter; it needs `on-simulators` as well. It knows
+  [`on-simulators`](https://github.com/gserdyuk/on-simulators), a public repository.
+- `circuit.py` hands the circuit of a card to the nodal analysis of `on-simulators` and gives S11 and S21: L, C, R, transmission lines, stubs,
+  coupled lines. `uv sync` installs that library; a folder `on-simulators` next to this one is taken first. `planar.py` builds such a
+  circuit from the sizes of a microstrip or stripline filter, also with `on-simulators`. It knows
   open ends, steps in width, bends, grounding vias and any number of strips side by side (interdigital, combline).
 
 ## Limits

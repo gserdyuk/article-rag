@@ -30,6 +30,18 @@ def test_missing_or_broken_simulator_is_explained(tmp_path, monkeypatch):
     sys.modules.pop("on_simulators", None)
 
 
+def test_installed_library_is_used_when_there_is_no_folder(tmp_path, monkeypatch):
+    monkeypatch.setenv("ON_SIMULATORS", "")
+    monkeypatch.setattr(simulators, "ROOT", tmp_path / "article-rag")
+    for name in [m for m in sys.modules if m.startswith("on_simulators")]:
+        monkeypatch.delitem(sys.modules, name)
+    library(tmp_path / "site", "VALUE = 5")
+    monkeypatch.setattr(sys, "path", [str(tmp_path / "site/src"), *sys.path])
+    assert simulators.load("broken").VALUE == 5
+    for name in ("on_simulators", "on_simulators.broken"):
+        sys.modules.pop(name, None)
+
+
 def test_script_without_the_simulator_leaves_the_cards_alone(tmp_path):
     cards = tmp_path / "cards/filters"
     cards.mkdir(parents=True)

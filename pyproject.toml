@@ -17,6 +17,7 @@ dependencies = [
   "pyyaml",
   "streamlit>=1.69.0",
   "mcp>=2.4",
+  "on-simulators",
 ]
 
 [dependency-groups]
@@ -31,6 +32,9 @@ packages = ["src/article_rag"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[tool.uv.sources]
+on-simulators = { git = "https://github.com/gserdyuk/on-simulators" }  # a folder next to this one is taken first, see simulators.py
 
 [tool.uv]
 link-mode = "copy"  # NLTK (inside llama-index) refuses to open hardlinked files

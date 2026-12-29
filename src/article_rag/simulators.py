@@ -1,5 +1,7 @@
-"""Access to the library of simulators, a separate repository. The rest of the program works without it."""
+"""Access to the library of simulators, a separate repository: the folder given by ON_SIMULATORS, else the one next to article-rag, else the
+installed package."""
 import importlib
+import importlib.util
 import os
 import sys
 from pathlib import Path
@@ -17,12 +19,15 @@ class SimulatorNotFound(RuntimeError):
 def load(name: str) -> ModuleType:
     """A simulator by the name of its module, for example hplane."""
     load_dotenv(ROOT / ".env")
-    folder = (ROOT / (os.environ.get("ON_SIMULATORS") or "../on-simulators")).resolve()
+    given = os.environ.get("ON_SIMULATORS")
+    folder = (ROOT / (given or "../on-simulators")).resolve()
     module = folder / "src" / "on_simulators" / f"{name}.py"
     if not module.is_file():
+        if not given and importlib.util.find_spec("on_simulators"):
+            return importlib.import_module(f"on_simulators.{name}")
         raise SimulatorNotFound(
             f"Simulator {name} not found: no file {module}\n"
-            "Put the on-simulators repository next to article-rag or give its path in .env: ON_SIMULATORS=...")
+            "Install it with `uv sync`, put the on-simulators repository next to article-rag or give its path in .env: ON_SIMULATORS=...")
     if str(folder / "src") not in sys.path:
         sys.path.insert(0, str(folder / "src"))
     try:
